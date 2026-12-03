@@ -118,7 +118,7 @@ public class SuppressionsTest {
     public void testRemoveSuppressionByEmail_Success() throws ResendException {
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, REMOVE_SINGLE_RESPONSE_JSON, true);
 
-        when(httpClient.perform(eq("/suppressions/steve.wozniak@example.com"), anyString(), eq(HttpMethod.DELETE), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/suppressions/steve.wozniak%40example.com"), anyString(), eq(HttpMethod.DELETE), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         RemoveSuppressionResponseSuccess response = suppressions.remove("steve.wozniak@example.com");
@@ -190,7 +190,7 @@ public class SuppressionsTest {
     public void testGetSuppressionByEmail_Success() throws ResendException {
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_RESPONSE_JSON, true);
 
-        when(httpClient.perform(eq("/suppressions/steve.wozniak@example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/suppressions/steve.wozniak%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         GetSuppressionResponseSuccess response = suppressions.get("steve.wozniak@example.com");
@@ -198,6 +198,19 @@ public class SuppressionsTest {
         assertNotNull(response);
         assertEquals("e169aa45-1ecf-4183-9955-b1499d5701d3", response.getId());
         assertEquals("steve.wozniak@example.com", response.getEmail());
+    }
+
+    @Test
+    public void testGetSuppressionByEmail_EncodesEmailInPath() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/suppressions/a%2Fb%23c%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        GetSuppressionResponseSuccess response = suppressions.get("a/b#c@example.com");
+
+        assertNotNull(response);
+        assertEquals("e169aa45-1ecf-4183-9955-b1499d5701d3", response.getId());
     }
 
     @Test

@@ -67,7 +67,7 @@ public class ContactSegmentsTest {
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, ADD_SEGMENT_JSON, true);
 
         when(httpClient.perform(
-                eq("/contacts/steve.wozniak@gmail.com/segments/" + SEGMENT_ID),
+                eq("/contacts/steve.wozniak%40gmail.com/segments/" + SEGMENT_ID),
                 anyString(), eq(HttpMethod.POST), eq(""), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
@@ -116,7 +116,7 @@ public class ContactSegmentsTest {
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, REMOVE_SEGMENT_JSON, true);
 
         when(httpClient.perform(
-                eq("/contacts/steve.wozniak@gmail.com/segments/" + SEGMENT_ID),
+                eq("/contacts/steve.wozniak%40gmail.com/segments/" + SEGMENT_ID),
                 anyString(), eq(HttpMethod.DELETE), eq(""), isNull()))
                 .thenReturn(httpResponse);
 
@@ -149,7 +149,7 @@ public class ContactSegmentsTest {
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, LIST_SEGMENTS_JSON, true);
 
         when(httpClient.perform(
-                eq("/contacts/" + contactEmail + "/segments"),
+                eq("/contacts/steve.wozniak%40gmail.com/segments"),
                 anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 

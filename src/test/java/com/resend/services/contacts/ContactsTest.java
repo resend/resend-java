@@ -247,7 +247,7 @@ public class ContactsTest {
                 .build();
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_CONTACT_JSON, true);
 
-        when(httpClient.perform(eq("/contacts/user@example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/contacts/user%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         GetContactResponseSuccess res = contacts.get(params);
@@ -255,6 +255,19 @@ public class ContactsTest {
         assertNotNull(res);
         assertEquals("123", res.getId());
         assertEquals("user@example.com", res.getEmail());
+    }
+
+    @Test
+    public void testGetContactByEmail_EncodesEmailInPath() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_CONTACT_JSON, true);
+
+        when(httpClient.perform(eq("/contacts/a%2Fb%23c%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        GetContactResponseSuccess res = contacts.get("a/b#c@example.com");
+
+        assertNotNull(res);
+        assertEquals("123", res.getId());
     }
 
     @Test
@@ -325,7 +338,7 @@ public class ContactsTest {
         String contactEmail = "user@example.com";
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_CONTACT_JSON, true);
 
-        when(httpClient.perform(eq("/contacts/" + contactEmail), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/contacts/user%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         GetContactResponseSuccess res = contacts.get(contactEmail);

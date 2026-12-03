@@ -1,6 +1,7 @@
 package com.resend.services.suppressions;
 
 import com.resend.core.exception.ResendException;
+import com.resend.core.helper.URLHelper;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.service.BaseService;
@@ -60,7 +61,7 @@ public class Suppressions extends BaseService {
      * @throws ResendException If an error occurs during the suppression removal process.
      */
     public RemoveSuppressionResponseSuccess remove(String suppressionIdOrEmail) throws ResendException {
-        return execute("/suppressions/" + suppressionIdOrEmail, HttpMethod.DELETE, null, MediaType.get("application/json"), RemoveSuppressionResponseSuccess.class);
+        return execute("/suppressions/" + URLHelper.encodePathSegment(suppressionIdOrEmail), HttpMethod.DELETE, null, MediaType.get("application/json"), RemoveSuppressionResponseSuccess.class);
     }
 
     /**
@@ -71,7 +72,7 @@ public class Suppressions extends BaseService {
      * @throws ResendException If an error occurs while retrieving the suppression.
      */
     public GetSuppressionResponseSuccess get(String suppressionIdOrEmail) throws ResendException {
-        return execute("/suppressions/" + suppressionIdOrEmail, HttpMethod.GET, null, MediaType.get("application/json"), GetSuppressionResponseSuccess.class);
+        return execute("/suppressions/" + URLHelper.encodePathSegment(suppressionIdOrEmail), HttpMethod.GET, null, MediaType.get("application/json"), GetSuppressionResponseSuccess.class);
     }
 
     /**

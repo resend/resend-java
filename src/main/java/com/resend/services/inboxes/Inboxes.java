@@ -4,6 +4,7 @@ import com.resend.core.exception.ResendException;
 import com.resend.core.helper.URLHelper;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
+import com.resend.core.net.RequestOptions;
 import com.resend.core.net.ListParams;
 import com.resend.core.service.BaseService;
 import com.resend.services.inboxes.model.CreateInboxOptions;
@@ -86,8 +87,22 @@ public class Inboxes extends BaseService {
      * @throws ResendException If an error occurs while creating the inbox.
      */
     public CreateInboxResponseSuccess create(CreateInboxOptions createInboxOptions) throws ResendException {
+        return create(createInboxOptions, (RequestOptions) null);
+    }
+
+    /**
+     * Creates an inbox that sends and receives email at an address on one of your domains.
+     * A domain that does not meet the inbox rules returns a 422. An address that is already in use returns a 409.
+     * A team that has reached the inbox limit of its plan returns a 403. A blocked account returns a 451.
+     *
+     * @param createInboxOptions The inbox details.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The ID of the created inbox.
+     * @throws ResendException If an error occurs while creating the inbox.
+     */
+    public CreateInboxResponseSuccess create(CreateInboxOptions createInboxOptions, RequestOptions requestOptions) throws ResendException {
         String payload = super.resendMapper.writeValue(createInboxOptions);
-        return execute("/inboxes", HttpMethod.POST, payload, MediaType.get("application/json"), CreateInboxResponseSuccess.class);
+        return execute("/inboxes", HttpMethod.POST, payload, MediaType.get("application/json"), requestOptions, CreateInboxResponseSuccess.class);
     }
 
     /**
@@ -98,7 +113,19 @@ public class Inboxes extends BaseService {
      * @throws ResendException If an error occurs while retrieving the inboxes.
      */
     public ListInboxesResponseSuccess list() throws ResendException {
-        return list(null);
+        return list((RequestOptions) null);
+    }
+
+    /**
+     * Retrieves the inboxes of the team, newest first.
+     * The list items carry fewer fields than a single inbox. Retrieve an inbox to get all its fields.
+     *
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListInboxesResponseSuccess containing the list of inboxes.
+     * @throws ResendException If an error occurs while retrieving the inboxes.
+     */
+    public ListInboxesResponseSuccess list(RequestOptions requestOptions) throws ResendException {
+        return list((ListParams) null, requestOptions);
     }
 
     /**
@@ -112,7 +139,22 @@ public class Inboxes extends BaseService {
      * @throws ResendException If an error occurs while retrieving the inboxes.
      */
     public ListInboxesResponseSuccess list(ListParams params) throws ResendException {
-        return execute("/inboxes" + URLHelper.parse(params), HttpMethod.GET, null, MediaType.get("application/json"), ListInboxesResponseSuccess.class);
+        return list(params, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a paginated list of the inboxes of the team, newest first.
+     * The list items carry fewer fields than a single inbox. Retrieve an inbox to get all its fields.
+     * The {@code after} and {@code before} cursors take an inbox ID. A value that is not a UUID returns a 422,
+     * and an unknown ID returns a 404.
+     *
+     * @param params The params used to customize the list.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListInboxesResponseSuccess containing the list of inboxes.
+     * @throws ResendException If an error occurs while retrieving the inboxes.
+     */
+    public ListInboxesResponseSuccess list(ListParams params, RequestOptions requestOptions) throws ResendException {
+        return execute("/inboxes" + URLHelper.parse(params), HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListInboxesResponseSuccess.class);
     }
 
     /**
@@ -124,7 +166,20 @@ public class Inboxes extends BaseService {
      * @throws ResendException If an error occurs while retrieving the inbox.
      */
     public GetInboxResponseSuccess get(String inboxIdOrEmail) throws ResendException {
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxIdOrEmail), HttpMethod.GET, null, MediaType.get("application/json"), GetInboxResponseSuccess.class);
+        return get(inboxIdOrEmail, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a single inbox by its ID or its email address.
+     * A value that contains {@code @} must be a valid email address, and the match is case-insensitive.
+     *
+     * @param inboxIdOrEmail The inbox ID or the inbox email address.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The inbox.
+     * @throws ResendException If an error occurs while retrieving the inbox.
+     */
+    public GetInboxResponseSuccess get(String inboxIdOrEmail, RequestOptions requestOptions) throws ResendException {
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxIdOrEmail), HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, GetInboxResponseSuccess.class);
     }
 
     /**
@@ -137,8 +192,22 @@ public class Inboxes extends BaseService {
      * @throws ResendException If an error occurs while updating the inbox.
      */
     public UpdateInboxResponseSuccess update(String inboxId, UpdateInboxOptions updateInboxOptions) throws ResendException {
+        return update(inboxId, updateInboxOptions, (RequestOptions) null);
+    }
+
+    /**
+     * Updates the internal name of an inbox or the name recipients see when mail is sent from it.
+     * At least one of {@code name} or {@code from_name} is required.
+     *
+     * @param inboxId            The inbox ID or the inbox email address.
+     * @param updateInboxOptions The fields to update.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The ID of the updated inbox.
+     * @throws ResendException If an error occurs while updating the inbox.
+     */
+    public UpdateInboxResponseSuccess update(String inboxId, UpdateInboxOptions updateInboxOptions, RequestOptions requestOptions) throws ResendException {
         String payload = super.resendMapper.writeValue(updateInboxOptions);
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId), HttpMethod.PATCH, payload, MediaType.get("application/json"), UpdateInboxResponseSuccess.class);
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId), HttpMethod.PATCH, payload, MediaType.get("application/json"), requestOptions, UpdateInboxResponseSuccess.class);
     }
 
     /**
@@ -149,6 +218,18 @@ public class Inboxes extends BaseService {
      * @throws ResendException If an error occurs while removing the inbox.
      */
     public RemoveInboxResponseSuccess remove(String inboxId) throws ResendException {
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId), HttpMethod.DELETE, null, MediaType.get("application/json"), RemoveInboxResponseSuccess.class);
+        return remove(inboxId, (RequestOptions) null);
+    }
+
+    /**
+     * Removes an inbox. An inbox that does not exist or was already removed returns a 404.
+     *
+     * @param inboxId The inbox ID or the inbox email address.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The RemoveInboxResponseSuccess with the details of the removed inbox.
+     * @throws ResendException If an error occurs while removing the inbox.
+     */
+    public RemoveInboxResponseSuccess remove(String inboxId, RequestOptions requestOptions) throws ResendException {
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId), HttpMethod.DELETE, null, MediaType.get("application/json"), requestOptions, RemoveInboxResponseSuccess.class);
     }
 }

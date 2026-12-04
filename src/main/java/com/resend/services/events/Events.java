@@ -5,6 +5,7 @@ import com.resend.core.helper.URLHelper;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.net.ListParams;
+import com.resend.core.net.RequestOptions;
 import com.resend.core.service.BaseService;
 import com.resend.services.events.model.*;
 import okhttp3.MediaType;
@@ -111,5 +112,23 @@ public class Events extends BaseService {
     public SendEventResponseSuccess send(SendEventOptions sendEventOptions) throws ResendException {
         String payload = super.resendMapper.writeValue(sendEventOptions);
         return execute("/events/send", HttpMethod.POST, payload, MediaType.get("application/json"), SendEventResponseSuccess.class);
+    }
+
+    /**
+     * Sends an event to a contact with the given {@link RequestOptions}.
+     *
+     * <p>Set an idempotency key in {@code requestOptions} to prevent duplicate Automation runs. Keys are scoped to the
+     * event name and the contact. A retry with the same key within 24 hours returns the first successful response, with
+     * the {@code idempotent-replayed: true} header, and starts no runs. Reusing the key while the first request is still
+     * running returns a 409. A failed request is not stored, so you can retry it with the same key.</p>
+     *
+     * @param sendEventOptions The options for sending the event.
+     * @param requestOptions   The options with additional headers.
+     * @return The response containing the sent event details.
+     * @throws ResendException If an error occurs while sending the event.
+     */
+    public SendEventResponseSuccess send(SendEventOptions sendEventOptions, RequestOptions requestOptions) throws ResendException {
+        String payload = super.resendMapper.writeValue(sendEventOptions);
+        return execute("/events/send", HttpMethod.POST, payload, MediaType.get("application/json"), requestOptions, SendEventResponseSuccess.class);
     }
 }

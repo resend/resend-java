@@ -5,6 +5,7 @@ import com.resend.core.net.AbstractHttpResponse;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.net.ListParams;
+import com.resend.core.net.RequestOptions;
 import com.resend.services.events.model.*;
 import com.resend.services.util.EventsUtil;
 import okhttp3.MediaType;
@@ -197,6 +198,21 @@ public class EventsTest {
                 .thenReturn(httpResponse);
 
         SendEventResponseSuccess response = events.send(sendOptions);
+
+        assertNotNull(response);
+        assertEquals("user.signup", response.getEvent());
+    }
+
+    @Test
+    public void testSendEvent_WithIdempotencyKey() throws ResendException {
+        SendEventOptions sendOptions = EventsUtil.sendEventRequest();
+        RequestOptions requestOptions = RequestOptions.builder().setIdempotencyKey("order/123").build();
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(202, SEND_EVENT_JSON, true);
+
+        when(httpClient.perform(eq("/events/send"), anyString(), eq(HttpMethod.POST), anyString(), any(MediaType.class), argThat((RequestOptions o) -> "order/123".equals(o.getIdempotencyKey()))))
+                .thenReturn(httpResponse);
+
+        SendEventResponseSuccess response = events.send(sendOptions, requestOptions);
 
         assertNotNull(response);
         assertEquals("user.signup", response.getEvent());

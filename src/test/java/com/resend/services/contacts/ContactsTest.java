@@ -207,6 +207,34 @@ public class ContactsTest {
     }
 
     @Test
+    public void testGetContact_EncodesEmailAsOneSegment() throws ResendException {
+        when(httpClient.perform(eq("/contacts/a%23b%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(new AbstractHttpResponse<>(200, GET_CONTACT_JSON, true));
+
+        assertEquals("123", contacts.get("a#b@example.com").getId());
+    }
+
+    @Test
+    public void testRemoveContact_EncodesEmailAsOneSegment() throws ResendException {
+        when(httpClient.perform(eq("/contacts/a%23b%40example.com"), anyString(), eq(HttpMethod.DELETE), eq(""), isNull()))
+                .thenReturn(new AbstractHttpResponse<>(200, REMOVE_CONTACT_JSON, true));
+
+        RemoveContactOptions params = RemoveContactOptions.builder().email("a#b@example.com").build();
+
+        assertEquals("123", contacts.remove(params).getId());
+    }
+
+    @Test
+    public void testUpdateContact_EncodesEmailAsOneSegment() throws ResendException {
+        when(httpClient.perform(eq("/contacts/a%23b%40example.com"), anyString(), eq(HttpMethod.PATCH), anyString(), any(MediaType.class)))
+                .thenReturn(new AbstractHttpResponse<>(200, UPDATE_CONTACT_JSON, true));
+
+        UpdateContactOptions params = UpdateContactOptions.builder().email("a#b@example.com").build();
+
+        assertEquals("123", contacts.update(params).getId());
+    }
+
+    @Test
     public void testUpdateContact_Success() throws ResendException {
         UpdateContactOptions params = ContactsUtil.createUpdateOptions();
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, UPDATE_CONTACT_JSON, true);
@@ -247,7 +275,7 @@ public class ContactsTest {
                 .build();
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_CONTACT_JSON, true);
 
-        when(httpClient.perform(eq("/contacts/user@example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/contacts/user%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         GetContactResponseSuccess res = contacts.get(params);
@@ -325,7 +353,7 @@ public class ContactsTest {
         String contactEmail = "user@example.com";
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_CONTACT_JSON, true);
 
-        when(httpClient.perform(eq("/contacts/" + contactEmail), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/contacts/user%40example.com"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         GetContactResponseSuccess res = contacts.get(contactEmail);

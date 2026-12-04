@@ -234,7 +234,7 @@ public class Contacts extends BaseService {
 
         String contactIdentifier =  (id != null && !id.isEmpty()) ? id : email;
 
-        return execute("/contacts/" + contactIdentifier, HttpMethod.GET, null, MediaType.get("application/json"), GetContactResponseSuccess.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(contactIdentifier), HttpMethod.GET, null, MediaType.get("application/json"), GetContactResponseSuccess.class);
     }
 
     /**
@@ -249,7 +249,7 @@ public class Contacts extends BaseService {
             throw new IllegalArgumentException("Contact id or email must be provided");
         }
 
-        return execute("/contacts/" + contactIdOrEmail, HttpMethod.GET, null, MediaType.get("application/json"), GetContactResponseSuccess.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail), HttpMethod.GET, null, MediaType.get("application/json"), GetContactResponseSuccess.class);
     }
 
     /**
@@ -273,7 +273,7 @@ public class Contacts extends BaseService {
 
         String pathParameter = params.getId() != null ? params.getId() : params.getEmail();
 
-        return execute("/contacts/" + pathParameter, HttpMethod.DELETE, "", null, RemoveContactResponseSuccess.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(pathParameter), HttpMethod.DELETE, "", null, RemoveContactResponseSuccess.class);
     }
 
     /**
@@ -289,7 +289,7 @@ public class Contacts extends BaseService {
             throw new IllegalArgumentException("Contact id must be provided");
         }
 
-        return execute("/contacts/" + contactId, HttpMethod.DELETE, "", null, RemoveContactResponseSuccess.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(contactId), HttpMethod.DELETE, "", null, RemoveContactResponseSuccess.class);
     }
 
     /**
@@ -311,7 +311,7 @@ public class Contacts extends BaseService {
         String pathParameter = params.getId() != null ? params.getId() : params.getEmail();
 
         String payload = super.resendMapper.writeValue(params);
-        return execute("/contacts/" + pathParameter, HttpMethod.PATCH, payload, MediaType.get("application/json"), UpdateContactResponseSuccess.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(pathParameter), HttpMethod.PATCH, payload, MediaType.get("application/json"), UpdateContactResponseSuccess.class);
     }
 
     /**
@@ -331,7 +331,7 @@ public class Contacts extends BaseService {
             throw new IllegalArgumentException("Contact ID or email must be provided");
         }
 
-        return execute("/contacts/" + contactIdOrEmail + "/topics", HttpMethod.GET, null, MediaType.get("application/json"), ListContactTopicsResponse.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail) + "/topics", HttpMethod.GET, null, MediaType.get("application/json"), ListContactTopicsResponse.class);
     }
 
     /**
@@ -352,7 +352,7 @@ public class Contacts extends BaseService {
             throw new IllegalArgumentException("Contact ID or email must be provided");
         }
 
-        String pathWithQuery = "/contacts/" + contactIdOrEmail + "/topics" + URLHelper.parse(params);
+        String pathWithQuery = "/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail) + "/topics" + URLHelper.parse(params);
         return execute(pathWithQuery, HttpMethod.GET, null, MediaType.get("application/json"), ListContactTopicsResponse.class);
     }
 
@@ -382,6 +382,6 @@ public class Contacts extends BaseService {
 
         // Serialize just the topics array (not the whole options object)
         String payload = super.resendMapper.writeValue(options.getTopics());
-        return execute("/contacts/" + contactIdOrEmail + "/topics", HttpMethod.PATCH, payload, MediaType.get("application/json"), UpdateContactTopicsResponse.class);
+        return execute("/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail) + "/topics", HttpMethod.PATCH, payload, MediaType.get("application/json"), UpdateContactTopicsResponse.class);
     }
 }

@@ -65,7 +65,7 @@ public class ContactTopicsTest {
         String contactEmail = "steve.wozniak@gmail.com";
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, LIST_TOPICS_JSON, true);
 
-        when(httpClient.perform(eq("/contacts/" + contactEmail + "/topics"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+        when(httpClient.perform(eq("/contacts/steve.wozniak%40gmail.com/topics"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
                 .thenReturn(httpResponse);
 
         ListContactTopicsResponse res = contactTopics.list(contactEmail);

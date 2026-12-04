@@ -50,7 +50,19 @@ public class InboxDrafts extends BaseService {
      * @throws ResendException If an error occurs while retrieving the drafts.
      */
     public ListInboxDraftsResponseSuccess list(String inboxId) throws ResendException {
-        return list(inboxId, null);
+        return list(inboxId, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves the unsent drafts on an inbox, most recently updated first.
+     *
+     * @param inboxId The inbox ID or the inbox email address.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListInboxDraftsResponseSuccess containing the drafts.
+     * @throws ResendException If an error occurs while retrieving the drafts.
+     */
+    public ListInboxDraftsResponseSuccess list(String inboxId, RequestOptions requestOptions) throws ResendException {
+        return list(inboxId, (ListParams) null, requestOptions);
     }
 
     /**
@@ -64,7 +76,22 @@ public class InboxDrafts extends BaseService {
      * @throws ResendException If an error occurs while retrieving the drafts.
      */
     public ListInboxDraftsResponseSuccess list(String inboxId, ListParams params) throws ResendException {
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts" + URLHelper.parse(params), HttpMethod.GET, null, MediaType.get("application/json"), ListInboxDraftsResponseSuccess.class);
+        return list(inboxId, params, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a page of the unsent drafts on an inbox, most recently updated first.
+     * The {@code after} and {@code before} cursors take a draft ID from the current page.
+     * A cursor that is not an unsent draft on this inbox returns a 404.
+     *
+     * @param inboxId The inbox ID or the inbox email address.
+     * @param params  The params used to paginate the list.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListInboxDraftsResponseSuccess containing the drafts.
+     * @throws ResendException If an error occurs while retrieving the drafts.
+     */
+    public ListInboxDraftsResponseSuccess list(String inboxId, ListParams params, RequestOptions requestOptions) throws ResendException {
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts" + URLHelper.parse(params), HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListInboxDraftsResponseSuccess.class);
     }
 
     /**
@@ -118,7 +145,20 @@ public class InboxDrafts extends BaseService {
      * @throws ResendException If an error occurs while retrieving the draft.
      */
     public GetInboxDraftResponseSuccess get(String inboxId, String draftId) throws ResendException {
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts/" + URLHelper.encodePathSegment(draftId), HttpMethod.GET, null, MediaType.get("application/json"), GetInboxDraftResponseSuccess.class);
+        return get(inboxId, draftId, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a single draft.
+     *
+     * @param inboxId The inbox ID or the inbox email address.
+     * @param draftId The draft ID.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The draft.
+     * @throws ResendException If an error occurs while retrieving the draft.
+     */
+    public GetInboxDraftResponseSuccess get(String inboxId, String draftId, RequestOptions requestOptions) throws ResendException {
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts/" + URLHelper.encodePathSegment(draftId), HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, GetInboxDraftResponseSuccess.class);
     }
 
     /**
@@ -134,8 +174,25 @@ public class InboxDrafts extends BaseService {
      * @throws ResendException If an error occurs while updating the draft.
      */
     public UpdateInboxDraftResponseSuccess update(String inboxId, String draftId, UpdateInboxDraftOptions updateInboxDraftOptions) throws ResendException {
+        return update(inboxId, draftId, updateInboxDraftOptions, (RequestOptions) null);
+    }
+
+    /**
+     * Updates the content of an unsent draft. Omitted fields are left unchanged. A request that sets
+     * {@code text} or {@code html} replaces the whole body.
+     * Sending {@code attachments} replaces every attachment on the draft, and an empty list removes them all. The body part you omit from that request becomes
+     * {@code null}. A draft that was already sent, or that changed during the request, returns a 409.
+     *
+     * @param inboxId                 The inbox ID or the inbox email address.
+     * @param draftId                 The draft ID.
+     * @param updateInboxDraftOptions The fields to update.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The ID of the updated draft. Use {@link #get(String, String)} to read its content.
+     * @throws ResendException If an error occurs while updating the draft.
+     */
+    public UpdateInboxDraftResponseSuccess update(String inboxId, String draftId, UpdateInboxDraftOptions updateInboxDraftOptions, RequestOptions requestOptions) throws ResendException {
         String payload = super.resendMapper.writeValue(updateInboxDraftOptions);
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts/" + URLHelper.encodePathSegment(draftId), HttpMethod.PATCH, payload, MediaType.get("application/json"), UpdateInboxDraftResponseSuccess.class);
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts/" + URLHelper.encodePathSegment(draftId), HttpMethod.PATCH, payload, MediaType.get("application/json"), requestOptions, UpdateInboxDraftResponseSuccess.class);
     }
 
     /**
@@ -147,7 +204,20 @@ public class InboxDrafts extends BaseService {
      * @throws ResendException If an error occurs while removing the draft.
      */
     public RemoveInboxDraftResponseSuccess remove(String inboxId, String draftId) throws ResendException {
-        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts/" + URLHelper.encodePathSegment(draftId), HttpMethod.DELETE, null, MediaType.get("application/json"), RemoveInboxDraftResponseSuccess.class);
+        return remove(inboxId, draftId, (RequestOptions) null);
+    }
+
+    /**
+     * Discards an unsent draft. A draft that was already sent, or that changed during the request, returns a 409.
+     *
+     * @param inboxId The inbox ID or the inbox email address.
+     * @param draftId The draft ID.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The RemoveInboxDraftResponseSuccess with the details of the removed draft.
+     * @throws ResendException If an error occurs while removing the draft.
+     */
+    public RemoveInboxDraftResponseSuccess remove(String inboxId, String draftId, RequestOptions requestOptions) throws ResendException {
+        return execute("/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/drafts/" + URLHelper.encodePathSegment(draftId), HttpMethod.DELETE, null, MediaType.get("application/json"), requestOptions, RemoveInboxDraftResponseSuccess.class);
     }
 
     /**

@@ -110,8 +110,20 @@ public final class Receiving extends BaseService {
      * @throws ResendException If an error occurs during the retrieval process.
      */
     public ListReceivedEmailsResponse list(ListReceivedEmailsParams params) throws ResendException {
+        return list(params, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a paginated list of received emails, filtered by recipient and date.
+     *
+     * @param params The filters and pagination.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListReceivedEmailsResponse containing the matching received emails.
+     * @throws ResendException If an error occurs during the retrieval process.
+     */
+    public ListReceivedEmailsResponse list(ListReceivedEmailsParams params, RequestOptions requestOptions) throws ResendException {
         String query = params == null ? "" : params.toQueryString();
-        return execute("/emails/receiving" + query, HttpMethod.GET, null, MediaType.get("application/json"), ListReceivedEmailsResponse.class);
+        return execute("/emails/receiving" + query, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListReceivedEmailsResponse.class);
     }
 
     /**

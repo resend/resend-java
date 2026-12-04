@@ -48,7 +48,20 @@ public class InboxThreadEmails extends BaseService {
      * @throws ResendException If an error occurs while retrieving the messages.
      */
     public ListInboxThreadEmailsResponseSuccess list(String inboxId, String threadId) throws ResendException {
-        return list(inboxId, threadId, null);
+        return list(inboxId, threadId, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves the messages of a thread, oldest first.
+     *
+     * @param inboxId  The inbox ID or the inbox email address.
+     * @param threadId The thread ID.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListInboxThreadEmailsResponseSuccess containing the messages.
+     * @throws ResendException If an error occurs while retrieving the messages.
+     */
+    public ListInboxThreadEmailsResponseSuccess list(String inboxId, String threadId, RequestOptions requestOptions) throws ResendException {
+        return list(inboxId, threadId, (ListParams) null, requestOptions);
     }
 
     /**
@@ -64,8 +77,25 @@ public class InboxThreadEmails extends BaseService {
      * @throws ResendException If an error occurs while retrieving the messages.
      */
     public ListInboxThreadEmailsResponseSuccess list(String inboxId, String threadId, ListParams params) throws ResendException {
+        return list(inboxId, threadId, params, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a page of the messages of a thread, oldest first. Pass the {@code id} of the last message as
+     * {@code after} to get the next, newer page. Pass the {@code id} of the first message as {@code before}
+     * to get the previous, older page. You cannot combine {@code after} and {@code before}. A cursor that is not
+     * a message of the thread returns a 404.
+     *
+     * @param inboxId  The inbox ID or the inbox email address.
+     * @param threadId The thread ID.
+     * @param params   The params used to paginate the list.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListInboxThreadEmailsResponseSuccess containing the messages.
+     * @throws ResendException If an error occurs while retrieving the messages.
+     */
+    public ListInboxThreadEmailsResponseSuccess list(String inboxId, String threadId, ListParams params, RequestOptions requestOptions) throws ResendException {
         String path = "/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/threads/" + URLHelper.encodePathSegment(threadId) + "/emails" + URLHelper.parse(params);
-        return execute(path, HttpMethod.GET, null, MediaType.get("application/json"), ListInboxThreadEmailsResponseSuccess.class);
+        return execute(path, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListInboxThreadEmailsResponseSuccess.class);
     }
 
     /**
@@ -78,8 +108,22 @@ public class InboxThreadEmails extends BaseService {
      * @throws ResendException If an error occurs while retrieving the message.
      */
     public GetInboxThreadEmailResponseSuccess get(String inboxId, String threadId, String emailId) throws ResendException {
+        return get(inboxId, threadId, emailId, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves a single message of a thread.
+     *
+     * @param inboxId  The inbox ID or the inbox email address.
+     * @param threadId The thread ID.
+     * @param emailId  The email ID, as returned in {@code data[].id} by the list thread emails endpoint.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return The message.
+     * @throws ResendException If an error occurs while retrieving the message.
+     */
+    public GetInboxThreadEmailResponseSuccess get(String inboxId, String threadId, String emailId, RequestOptions requestOptions) throws ResendException {
         String path = "/inboxes/" + URLHelper.encodePathSegment(inboxId) + "/threads/" + URLHelper.encodePathSegment(threadId) + "/emails/" + URLHelper.encodePathSegment(emailId);
-        return execute(path, HttpMethod.GET, null, MediaType.get("application/json"), GetInboxThreadEmailResponseSuccess.class);
+        return execute(path, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, GetInboxThreadEmailResponseSuccess.class);
     }
 
     /**

@@ -92,7 +92,7 @@ public class DomainForgeTest {
 
     @Test
     public void testEnableForge_NullOptions_ThrowsResendException() {
-        assertThrows(ResendException.class, () -> domainForge.enable(DOMAIN_ID, null));
+        assertThrows(ResendException.class, () -> domainForge.enable(DOMAIN_ID, (EnableForgeOptions) null));
     }
 
     @Test

@@ -115,11 +115,25 @@ public final class Domains extends BaseService {
      * @throws ResendException If an error occurs during the domain verification process.
      */
     public VerifyDomainResponse verify(String domainId, VerifyDomainOptions verifyDomainOptions) throws ResendException {
+        return verify(domainId, verifyDomainOptions, (RequestOptions) null);
+    }
+
+    /**
+     * Verifies a domain with the provided options and returns a VerifyDomainResponse.
+     * Pass a scope of {@code VerifyDomainScope.FORGE} to re-check only the Forge record.
+     *
+     * @param domainId            The unique identifier of the domain to verify.
+     * @param verifyDomainOptions The request object containing the verification options.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A VerifyDomainResponse representing the result of the domain verification operation.
+     * @throws ResendException If an error occurs during the domain verification process.
+     */
+    public VerifyDomainResponse verify(String domainId, VerifyDomainOptions verifyDomainOptions, RequestOptions requestOptions) throws ResendException {
         if (verifyDomainOptions == null || verifyDomainOptions.getScope() == null) {
-            return verify(domainId);
+            return verify(domainId, requestOptions);
         }
         String payload = super.resendMapper.writeValue(verifyDomainOptions);
-        return execute("/domains/" + domainId + "/verify", HttpMethod.POST, payload, MediaType.get("application/json"), VerifyDomainResponse.class);
+        return execute("/domains/" + domainId + "/verify", HttpMethod.POST, payload, MediaType.get("application/json"), requestOptions, VerifyDomainResponse.class);
     }
 
     /**

@@ -65,7 +65,7 @@ public class ContactSegments extends BaseService {
         }
 
         String contactIdOrEmail = options.getId() != null ? options.getId() : options.getEmail();
-        String endpoint = "/contacts/" + contactIdOrEmail + "/segments/" + options.getSegmentId();
+        String endpoint = "/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail) + "/segments/" + options.getSegmentId();
 
         return execute(endpoint, HttpMethod.POST, "", MediaType.get("application/json"), requestOptions, AddContactToSegmentResponseSuccess.class);
     }
@@ -100,7 +100,7 @@ public class ContactSegments extends BaseService {
         }
 
         String contactIdOrEmail = options.getId() != null ? options.getId() : options.getEmail();
-        String endpoint = "/contacts/" + contactIdOrEmail + "/segments/" + options.getSegmentId();
+        String endpoint = "/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail) + "/segments/" + options.getSegmentId();
 
         return execute(endpoint, HttpMethod.DELETE, "", null, requestOptions, RemoveContactFromSegmentResponseSuccess.class);
     }
@@ -129,7 +129,7 @@ public class ContactSegments extends BaseService {
             throw new IllegalArgumentException("Contact ID or email must be provided");
         }
 
-        String endpoint = "/contacts/" + contactIdOrEmail + "/segments";
+        String endpoint = "/contacts/" + URLHelper.encodePathSegment(contactIdOrEmail) + "/segments";
         return execute(endpoint, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListContactSegmentsResponseSuccess.class);
     }
 
@@ -159,7 +159,7 @@ public class ContactSegments extends BaseService {
             throw new IllegalArgumentException("Contact ID must be provided");
         }
 
-        String pathWithQuery = "/contacts/" + contactId + "/segments" + URLHelper.parse(params);
+        String pathWithQuery = "/contacts/" + URLHelper.encodePathSegment(contactId) + "/segments" + URLHelper.parse(params);
         return execute(pathWithQuery, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListContactSegmentsResponseSuccess.class);
     }
 }

@@ -292,4 +292,36 @@ public class AutomationsTest {
         assertEquals("run_1", response.getId());
         assertEquals(RunStatus.COMPLETED, response.getStatus());
     }
+
+    @Test
+    public void testGetAutomation_DrainingStatus() throws ResendException {
+        String json = GET_AUTOMATION_JSON.replace("\"status\":\"enabled\"", "\"status\":\"draining\"");
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, json, true);
+
+        when(httpClient.perform(eq("/automations/" + AUTOMATION_ID), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        Automation response = automations.get(AUTOMATION_ID);
+
+        assertNotNull(response);
+        assertEquals("draining", response.getStatus().getValue());
+    }
+
+    @Test
+    public void testListAutomationRuns_QuotaExceededAndSkippedStatuses() throws ResendException {
+        String json = "{\"object\":\"list\",\"has_more\":false,\"data\":[" +
+                "{\"id\":\"run_1\",\"status\":\"quota_exceeded\",\"started_at\":\"2024-12-01 10:00:00+00\",\"created_at\":\"2024-12-01 10:00:00+00\"}," +
+                "{\"id\":\"run_2\",\"status\":\"skipped\",\"started_at\":\"2024-12-02 10:00:00+00\",\"created_at\":\"2024-12-02 10:00:00+00\"}" +
+                "]}";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, json, true);
+
+        when(httpClient.perform(eq("/automations/" + AUTOMATION_ID + "/runs"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        ListAutomationRunsResponseSuccess response = automations.listRuns(AUTOMATION_ID);
+
+        assertNotNull(response);
+        assertEquals("quota_exceeded", response.getData().get(0).getStatus().getValue());
+        assertEquals("skipped", response.getData().get(1).getStatus().getValue());
+    }
 }

@@ -14,7 +14,11 @@ public enum RunStatus {
     /** Run failed with an error. */
     FAILED("failed"),
     /** Run was cancelled. */
-    CANCELLED("cancelled");
+    CANCELLED("cancelled"),
+    /** Run was not executed because the account quota was exceeded. */
+    QUOTA_EXCEEDED("quota_exceeded"),
+    /** Run was skipped. */
+    SKIPPED("skipped");
 
     private final String value;
 

@@ -47,6 +47,9 @@ public class CreateEmailOptions {
     @JsonProperty("template")
     private final Template template;
 
+    @JsonProperty("topic_id")
+    private final String topicId;
+
     private CreateEmailOptions(Builder builder) {
         this.from = builder.from;
         this.to = builder.to;
@@ -61,6 +64,7 @@ public class CreateEmailOptions {
         this.headers = builder.headers;
         this.scheduledAt = builder.scheduledAt;
         this.template = builder.template;
+        this.topicId = builder.topicId;
     }
 
     /**
@@ -181,6 +185,15 @@ public class CreateEmailOptions {
     }
 
     /**
+     * Retrieves the ID of the topic the email is sent under.
+     *
+     * @return The topic ID.
+     */
+    public String getTopicId() {
+        return topicId;
+    }
+
+    /**
      * Creates a new builder instance to construct CreateEmailOptions.
      *
      * @return A new builder instance.
@@ -212,6 +225,7 @@ public class CreateEmailOptions {
         private Map<String, String> headers;
         private String scheduledAt;
         private Template template;
+        private String topicId;
 
         /**
          * Set the 'from' email address.
@@ -560,6 +574,19 @@ public class CreateEmailOptions {
          */
         public Builder template(Template template) {
             this.template = template;
+            return this;
+        }
+
+        /**
+         * Set the topic the email is sent under.
+         * <p>
+         * When set, the email respects each recipient's subscription to this topic.
+         *
+         * @param topicId The ID of the topic.
+         * @return This builder instance for method chaining.
+         */
+        public Builder topicId(String topicId) {
+            this.topicId = topicId;
             return this;
         }
 

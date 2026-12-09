@@ -2,6 +2,7 @@ package com.resend.services.broadcasts;
 
 import com.resend.core.exception.ResendException;
 import com.resend.core.helper.URLHelper;
+import com.resend.core.net.AutoPager;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.net.ListParams;
@@ -181,7 +182,12 @@ public class Broadcasts extends BaseService  {
      *
      * @return A ListBroadcastsResponseSuccess containing the list of broadcasts.
      * @throws ResendException If an error occurs during the broadcasts list retrieval process.
+     * @deprecated Calling broadcasts list without {@code limit} is deprecated. From March 9, 2027 the API requires
+     *             {@code limit} and returns an error without it. Pass {@code limit} (1-100) with {@link #list(ListParams)},
+     *             or use {@link #listAll()} to fetch every item.
+     *             See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
      */
+    @Deprecated
     public ListBroadcastsResponseSuccess list() throws ResendException {
         return list((RequestOptions) null);
     }
@@ -192,7 +198,12 @@ public class Broadcasts extends BaseService  {
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListBroadcastsResponseSuccess containing the list of broadcasts.
      * @throws ResendException If an error occurs during the broadcasts list retrieval process.
+     * @deprecated Calling broadcasts list without {@code limit} is deprecated. From March 9, 2027 the API requires
+     *             {@code limit} and returns an error without it. Pass {@code limit} (1-100) with {@link #list(ListParams)},
+     *             or use {@link #listAll()} to fetch every item.
+     *             See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
      */
+    @Deprecated
     public ListBroadcastsResponseSuccess list(RequestOptions requestOptions) throws ResendException {
         return execute("/broadcasts", HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListBroadcastsResponseSuccess.class);
     }
@@ -219,6 +230,42 @@ public class Broadcasts extends BaseService  {
     public ListBroadcastsResponseSuccess list(ListParams params, RequestOptions requestOptions) throws ResendException {
         String pathWithQuery = "/broadcasts" + URLHelper.parse(params);
         return execute(pathWithQuery, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListBroadcastsResponseSuccess.class);
+    }
+
+    /**
+     * Lazily iterates all broadcasts, fetching pages of 100 and following the {@code after} cursor
+     * until there are no more.
+     *
+     * @return An Iterable over all broadcasts. API errors are thrown while iterating as a
+     *         {@link com.resend.core.exception.ResendUncheckedException}.
+     */
+    public Iterable<Broadcast> listAll() {
+        return listAll(null, null);
+    }
+
+    /**
+     * Lazily iterates all broadcasts, fetching pages of {@code params.limit} (100 by default) and following the
+     * {@code after} cursor until there are no more. {@code after}/{@code before} in {@code params} are ignored.
+     *
+     * @param params The params used to customize the page size, or {@code null}.
+     * @return An Iterable over all broadcasts. API errors are thrown while iterating as a
+     *         {@link com.resend.core.exception.ResendUncheckedException}.
+     */
+    public Iterable<Broadcast> listAll(ListParams params) {
+        return listAll(params, null);
+    }
+
+    /**
+     * Lazily iterates all broadcasts, fetching pages of {@code params.limit} (100 by default) and following the
+     * {@code after} cursor until there are no more. {@code after}/{@code before} in {@code params} are ignored.
+     *
+     * @param params The params used to customize the page size, or {@code null}.
+     * @param requestOptions The per-request options applied to every page request, or {@code null} for none.
+     * @return An Iterable over all broadcasts. API errors are thrown while iterating as a
+     *         {@link com.resend.core.exception.ResendUncheckedException}.
+     */
+    public Iterable<Broadcast> listAll(ListParams params, RequestOptions requestOptions) {
+        return new AutoPager<>(params, page -> list(page, requestOptions), ListBroadcastsResponseSuccess::getData, ListBroadcastsResponseSuccess::hasMore, Broadcast::getId);
     }
 
     /**

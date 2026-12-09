@@ -15,7 +15,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -55,6 +58,23 @@ public class ContactsTest {
     public void setUp() {
         MockitoAnnotations.openMocks(this);
         contacts = new Contacts("test-api-key", httpClient);
+    }
+
+    @Test
+    public void testListAllSegmentContacts_WalksPagesWithAfterCursor() throws ResendException {
+        when(httpClient.perform(eq("/segments/seg_1/contacts?limit=100"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(new AbstractHttpResponse<>(200,
+                        "{\"object\":\"list\",\"has_more\":true,\"data\":[{\"id\":\"c1\",\"email\":\"a@example.com\"}]}", true));
+        when(httpClient.perform(eq("/segments/seg_1/contacts?limit=100&after=c1"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(new AbstractHttpResponse<>(200,
+                        "{\"object\":\"list\",\"has_more\":false,\"data\":[{\"id\":\"c2\",\"email\":\"b@example.com\"}]}", true));
+
+        List<String> ids = new ArrayList<>();
+        for (Contact contact : contacts.listAll(ListContactsOptions.builder().segmentId("seg_1").build())) {
+            ids.add(contact.getId());
+        }
+
+        assertEquals(Arrays.asList("c1", "c2"), ids);
     }
 
     @Test

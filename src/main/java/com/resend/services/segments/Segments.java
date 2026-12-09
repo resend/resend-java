@@ -62,14 +62,12 @@ public class Segments extends BaseService {
     /**
      * Retrieves a list of segments and returns a ListSegmentsResponseSuccess.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Use {@link #listAll()} to fetch
+     * every item. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @return A ListSegmentsResponseSuccess containing the list of segments.
      * @throws ResendException If an error occurs during the segments list retrieval process.
-     * @deprecated Calling segments list without {@code limit} is deprecated. From March 9, 2027 the API requires
-     *             {@code limit} and returns an error without it. Pass {@code limit} (1-100) with {@link #list(ListParams)},
-     *             or use {@link #listAll()} to fetch every item.
-     *             See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
      */
-    @Deprecated
     public ListSegmentsResponseSuccess list() throws ResendException {
         return list((RequestOptions) null);
     }
@@ -77,15 +75,13 @@ public class Segments extends BaseService {
     /**
      * Retrieves a list of segments and returns a ListSegmentsResponseSuccess.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Use {@link #listAll()} to fetch
+     * every item. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListSegmentsResponseSuccess containing the list of segments.
      * @throws ResendException If an error occurs during the segments list retrieval process.
-     * @deprecated Calling segments list without {@code limit} is deprecated. From March 9, 2027 the API requires
-     *             {@code limit} and returns an error without it. Pass {@code limit} (1-100) with {@link #list(ListParams)},
-     *             or use {@link #listAll()} to fetch every item.
-     *             See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
      */
-    @Deprecated
     public ListSegmentsResponseSuccess list(RequestOptions requestOptions) throws ResendException {
         return execute("/segments", HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListSegmentsResponseSuccess.class);
     }

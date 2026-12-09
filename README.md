@@ -147,9 +147,9 @@ ambiguous between overloads, for example `topics().list(null)`; cast it, as in `
 
 ### Pagination
 
-From March 9, 2027 the API requires `limit` (1-100) when listing API keys, audiences, broadcasts, domains, segments and
-the contacts of a segment, and returns an error without it. The overloads that send no `limit` are `@Deprecated`; pass
-`ListParams` instead:
+Today, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment without a `limit` returns
+every item. From March 9, 2027, these calls return only the first 100 items (check `hasMore()`), like every other list
+endpoint. To page through results yourself, pass a `limit` (1-100) in `ListParams` and set `after`:
 
 ```java
 ListDomainsResponse page = resend.domains().list(ListParams.builder().limit(100).build());

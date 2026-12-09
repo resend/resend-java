@@ -52,10 +52,7 @@ public class Audiences extends BaseService {
      *
      * @return A ListAudiencesResponseSuccess containing the list of audiences.
      * @throws ResendException If an error occurs during the audiences list retrieval process.
-     * @deprecated Use {@link com.resend.services.segments.Segments#list(ListParams)} with a {@code limit} (1-100), or
-     *             {@link com.resend.services.segments.Segments#listAll()} to fetch every item, instead. Calling audiences
-     *             list without {@code limit} is deprecated: from March 9, 2027 the API requires {@code limit} and returns an
-     *             error without it. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
+     * @deprecated Use {@link com.resend.services.segments.Segments#list()} instead.
      */
     @Deprecated
     public ListAudiencesResponseSuccess list() throws ResendException {

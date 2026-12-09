@@ -68,14 +68,12 @@ public final class ApiKeys extends BaseService {
     /**
      * Retrieves a list of api keys and returns a ListApiKeysResponse.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Use {@link #listAll()} to fetch
+     * every item. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @return A ListApiKeysResponse containing the list of api keys.
      * @throws ResendException If an error occurs during the api keys list retrieval process.
-     * @deprecated Calling api keys list without {@code limit} is deprecated. From March 9, 2027 the API requires
-     *             {@code limit} and returns an error without it. Pass {@code limit} (1-100) with {@link #list(ListParams)},
-     *             or use {@link #listAll()} to fetch every item.
-     *             See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
      */
-    @Deprecated
     public ListApiKeysResponse list() throws ResendException {
         return list((RequestOptions) null);
     }
@@ -83,15 +81,13 @@ public final class ApiKeys extends BaseService {
     /**
      * Retrieves a list of api keys and returns a ListApiKeysResponse.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Use {@link #listAll()} to fetch
+     * every item. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListApiKeysResponse containing the list of api keys.
      * @throws ResendException If an error occurs during the api keys list retrieval process.
-     * @deprecated Calling api keys list without {@code limit} is deprecated. From March 9, 2027 the API requires
-     *             {@code limit} and returns an error without it. Pass {@code limit} (1-100) with {@link #list(ListParams)},
-     *             or use {@link #listAll()} to fetch every item.
-     *             See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a>
      */
-    @Deprecated
     public ListApiKeysResponse list(RequestOptions requestOptions) throws ResendException {
         return execute("/api-keys", HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListApiKeysResponse.class);
     }

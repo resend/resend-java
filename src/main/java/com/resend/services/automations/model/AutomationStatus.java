@@ -10,7 +10,9 @@ public enum AutomationStatus {
     /** Automation is enabled and active. */
     ENABLED("enabled"),
     /** Automation is disabled and inactive. */
-    DISABLED("disabled");
+    DISABLED("disabled"),
+    /** Automation is being disabled and is finishing its in-progress runs. */
+    DRAINING("draining");
 
     private final String value;
 

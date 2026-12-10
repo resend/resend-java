@@ -3,6 +3,8 @@ package com.resend.services.emails;
 import com.resend.services.emails.model.Attachment;
 import com.resend.services.emails.model.CreateEmailOptions;
 import com.resend.services.emails.model.Tag;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -76,5 +78,18 @@ public class CreateEmailOptionsTest {
         Map<String, String> headers = options.getHeaders();
         assertEquals("1", headers.get("X-One"));
         assertEquals("2", headers.get("X-Two"));
+    }
+
+    @Test
+    public void topicIdIsSerializedAsTopicId() throws Exception {
+        CreateEmailOptions options = base()
+                .to("a@example.com")
+                .topicId("topic_123")
+                .build();
+
+        assertEquals("topic_123", options.getTopicId());
+
+        JsonNode json = new ObjectMapper().valueToTree(options);
+        assertEquals("topic_123", json.get("topic_id").asText());
     }
 }

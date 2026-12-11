@@ -145,6 +145,34 @@ Pass `null` as the options (or use the overload without them) to send the reques
 idempotency key only has an effect on endpoints that support it. A literal `null` as the sole argument can make a call
 ambiguous between overloads, for example `topics().list(null)`; cast it, as in `list((ListParams) null)`.
 
+### Pagination
+
+Today, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment without a `limit` returns
+every item. From March 9, 2027, these calls return only the first 100 items (check `hasMore()`), like every other list
+endpoint. To page through results, pass a `limit` (1-100) in `ListParams` and set `after`:
+
+```java
+ListDomainsResponse page = resend.domains().list(ListParams.builder().limit(100).build());
+```
+
+To get every item, page with `after` until `hasMore()` is false:
+
+```java
+List<DomainDTO> domains = new ArrayList<>();
+String after = null;
+
+while (true) {
+    ListDomainsResponse page = resend.domains().list(ListParams.builder().limit(100).after(after).build());
+    domains.addAll(page.getData());
+    if (!page.hasMore()) {
+        break;
+    }
+    after = page.getData().get(page.getData().size() - 1).getId();
+}
+```
+
+See https://resend.com/docs/api-reference/pagination.
+
 ### Custom HTTP client
 
 To take full control of the HTTP layer, pass your own `IHttpClient` with `.httpClient(...)`. For example, to use

@@ -179,6 +179,10 @@ public class Contacts extends BaseService {
      * the contacts are fetched from that segment. When both are provided, {@code segmentId}
      * takes precedence. If neither is set, all global contacts are returned.</p>
      *
+     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page with
+     * {@code after}.
+     * See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @param options The options specifying an optional segment/audience ID.
      * @return A ListContactsResponseSuccess containing the list of contacts.
      * @throws ResendException If an error occurs during the contacts list retrieval process.
@@ -193,6 +197,10 @@ public class Contacts extends BaseService {
      * <p>If {@code options} contains a {@code segmentId} (or the deprecated {@code audienceId}),
      * the contacts are fetched from that segment. When both are provided, {@code segmentId}
      * takes precedence. If neither is set, all global contacts are returned.</p>
+     *
+     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page with
+     * {@code after}.
+     * See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param options The options specifying an optional segment/audience ID.
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.

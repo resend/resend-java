@@ -61,6 +61,9 @@ public class Segments extends BaseService {
     /**
      * Retrieves a list of segments and returns a ListSegmentsResponseSuccess.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @return A ListSegmentsResponseSuccess containing the list of segments.
      * @throws ResendException If an error occurs during the segments list retrieval process.
      */
@@ -70,6 +73,9 @@ public class Segments extends BaseService {
 
     /**
      * Retrieves a list of segments and returns a ListSegmentsResponseSuccess.
+     *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListSegmentsResponseSuccess containing the list of segments.

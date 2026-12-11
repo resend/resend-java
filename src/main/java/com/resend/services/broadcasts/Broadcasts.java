@@ -179,6 +179,9 @@ public class Broadcasts extends BaseService  {
     /**
      * Retrieves a list of broadcasts and returns a List.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @return A ListBroadcastsResponseSuccess containing the list of broadcasts.
      * @throws ResendException If an error occurs during the broadcasts list retrieval process.
      */
@@ -188,6 +191,9 @@ public class Broadcasts extends BaseService  {
 
     /**
      * Retrieves a list of broadcasts and returns a List.
+     *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListBroadcastsResponseSuccess containing the list of broadcasts.

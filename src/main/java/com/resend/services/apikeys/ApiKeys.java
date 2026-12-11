@@ -66,6 +66,9 @@ public final class ApiKeys extends BaseService {
     /**
      * Retrieves a list of api keys and returns a ListApiKeysResponse.
      *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     *
      * @return A ListApiKeysResponse containing the list of api keys.
      * @throws ResendException If an error occurs during the api keys list retrieval process.
      */
@@ -75,6 +78,9 @@ public final class ApiKeys extends BaseService {
 
     /**
      * Retrieves a list of api keys and returns a ListApiKeysResponse.
+     *
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListApiKeysResponse containing the list of api keys.

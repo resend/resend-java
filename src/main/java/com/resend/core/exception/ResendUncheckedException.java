@@ -6,6 +6,8 @@ package com.resend.core.exception;
  */
 public class ResendUncheckedException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     /**
      * Wraps the given {@link ResendException}.
      *

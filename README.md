@@ -149,23 +149,25 @@ ambiguous between overloads, for example `topics().list(null)`; cast it, as in `
 
 Today, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment without a `limit` returns
 every item. From March 9, 2027, these calls return only the first 100 items (check `hasMore()`), like every other list
-endpoint. To page through results yourself, pass a `limit` (1-100) in `ListParams` and set `after`:
+endpoint. To page through results, pass a `limit` (1-100) in `ListParams` and set `after`:
 
 ```java
 ListDomainsResponse page = resend.domains().list(ListParams.builder().limit(100).build());
 ```
 
-To fetch every item, use `listAll`. It returns a lazy `Iterable` that requests pages of 100 (or your `limit`) and
-follows the `after` cursor until `has_more` is false. API errors are thrown while iterating as a
-`ResendUncheckedException`, whose `getCause()` is the `ResendException`:
+To get every item, page with `after` until `hasMore()` is false:
 
 ```java
-for (DomainDTO domain : resend.domains().listAll()) {
-    System.out.println(domain.getName());
-}
+List<DomainDTO> domains = new ArrayList<>();
+String after = null;
 
-for (Contact contact : resend.contacts().listAll(ListContactsOptions.builder().segmentId("segment_id").build())) {
-    System.out.println(contact.getEmail());
+while (true) {
+    ListDomainsResponse page = resend.domains().list(ListParams.builder().limit(100).after(after).build());
+    domains.addAll(page.getData());
+    if (!page.hasMore()) {
+        break;
+    }
+    after = page.getData().get(page.getData().size() - 1).getId();
 }
 ```
 

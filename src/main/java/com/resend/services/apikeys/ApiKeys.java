@@ -3,8 +3,6 @@ package com.resend.services.apikeys;
 import com.resend.core.exception.ResendException;
 import com.resend.core.helper.URLHelper;
 import com.resend.core.net.AbstractHttpResponse;
-import com.resend.core.net.AutoPager;
-import com.resend.services.apikeys.model.ApiKey;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.net.ListParams;
@@ -68,8 +66,8 @@ public final class ApiKeys extends BaseService {
     /**
      * Retrieves a list of api keys and returns a ListApiKeysResponse.
      *
-     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Use {@link #listAll()} to fetch
-     * every item. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @return A ListApiKeysResponse containing the list of api keys.
      * @throws ResendException If an error occurs during the api keys list retrieval process.
@@ -81,8 +79,8 @@ public final class ApiKeys extends BaseService {
     /**
      * Retrieves a list of api keys and returns a ListApiKeysResponse.
      *
-     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Use {@link #listAll()} to fetch
-     * every item. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
+     * <p>From March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page
+     * with {@code after}. See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A ListApiKeysResponse containing the list of api keys.
@@ -114,42 +112,6 @@ public final class ApiKeys extends BaseService {
     public ListApiKeysResponse list(ListParams params, RequestOptions requestOptions) throws ResendException {
         String pathWithQuery = "/api-keys" + URLHelper.parse(params);
         return execute(pathWithQuery, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListApiKeysResponse.class);
-    }
-
-    /**
-     * Lazily iterates all api keys, fetching pages of 100 and following the {@code after} cursor
-     * until there are no more.
-     *
-     * @return An Iterable over all api keys. API errors are thrown while iterating as a
-     *         {@link com.resend.core.exception.ResendUncheckedException}.
-     */
-    public Iterable<ApiKey> listAll() {
-        return listAll(null, null);
-    }
-
-    /**
-     * Lazily iterates all api keys, fetching pages of {@code params.limit} (100 by default) and following the
-     * {@code after} cursor until there are no more. {@code after}/{@code before} in {@code params} are ignored.
-     *
-     * @param params The params used to customize the page size, or {@code null}.
-     * @return An Iterable over all api keys. API errors are thrown while iterating as a
-     *         {@link com.resend.core.exception.ResendUncheckedException}.
-     */
-    public Iterable<ApiKey> listAll(ListParams params) {
-        return listAll(params, null);
-    }
-
-    /**
-     * Lazily iterates all api keys, fetching pages of {@code params.limit} (100 by default) and following the
-     * {@code after} cursor until there are no more. {@code after}/{@code before} in {@code params} are ignored.
-     *
-     * @param params The params used to customize the page size, or {@code null}.
-     * @param requestOptions The per-request options applied to every page request, or {@code null} for none.
-     * @return An Iterable over all api keys. API errors are thrown while iterating as a
-     *         {@link com.resend.core.exception.ResendUncheckedException}.
-     */
-    public Iterable<ApiKey> listAll(ListParams params, RequestOptions requestOptions) {
-        return new AutoPager<>(params, page -> list(page, requestOptions), ListApiKeysResponse::getData, ListApiKeysResponse::hasMore, ApiKey::getId);
     }
 
     /**

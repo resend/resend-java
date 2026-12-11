@@ -13,15 +13,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SuppressWarnings("unchecked")
@@ -164,36 +157,6 @@ public class SegmentsTest {
         assertNotNull(res);
         assertEquals(3, res.getData().size());
         assertEquals("list", res.getObject());
-    }
-
-    @Test
-    public void testListAllSegments_WalksPagesWithAfterCursor() throws ResendException {
-        when(httpClient.perform(eq("/segments?limit=2"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
-                .thenReturn(new AbstractHttpResponse<>(200,
-                        "{\"object\":\"list\",\"has_more\":true,\"data\":[{\"id\":\"1\",\"name\":\"a\"},{\"id\":\"2\",\"name\":\"b\"}]}", true));
-        when(httpClient.perform(eq("/segments?limit=2&after=2"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
-                .thenReturn(new AbstractHttpResponse<>(200,
-                        "{\"object\":\"list\",\"has_more\":false,\"data\":[{\"id\":\"3\",\"name\":\"c\"}]}", true));
-
-        List<String> ids = new ArrayList<>();
-        for (Segment segment : segments.listAll(ListParams.builder().limit(2).build())) {
-            ids.add(segment.getId());
-        }
-
-        assertEquals(Arrays.asList("1", "2", "3"), ids);
-        verify(httpClient, times(2)).perform(anyString(), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class));
-    }
-
-    @Test
-    public void testListAllSegments_DefaultsToLimit100() throws ResendException {
-        when(httpClient.perform(eq("/segments?limit=100"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
-                .thenReturn(new AbstractHttpResponse<>(200,
-                        "{\"object\":\"list\",\"has_more\":false,\"data\":[{\"id\":\"1\",\"name\":\"a\"}]}", true));
-
-        Iterator<Segment> it = segments.listAll().iterator();
-
-        assertEquals("1", it.next().getId());
-        assertFalse(it.hasNext());
     }
 
     @Test

@@ -2,7 +2,6 @@ package com.resend.services.contacts;
 
 import com.resend.core.exception.ResendException;
 import com.resend.core.helper.URLHelper;
-import com.resend.core.net.AutoPager;
 import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.net.ListParams;
@@ -180,8 +179,8 @@ public class Contacts extends BaseService {
      * the contacts are fetched from that segment. When both are provided, {@code segmentId}
      * takes precedence. If neither is set, all global contacts are returned.</p>
      *
-     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Use
-     * {@link #listAll(ListContactsOptions)} to fetch every item.
+     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page with
+     * {@code after}.
      * See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param options The options specifying an optional segment/audience ID.
@@ -199,8 +198,8 @@ public class Contacts extends BaseService {
      * the contacts are fetched from that segment. When both are provided, {@code segmentId}
      * takes precedence. If neither is set, all global contacts are returned.</p>
      *
-     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Use
-     * {@link #listAll(ListContactsOptions)} to fetch every item.
+     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page with
+     * {@code after}.
      * See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
      * @param options The options specifying an optional segment/audience ID.
@@ -248,48 +247,6 @@ public class Contacts extends BaseService {
         String basePath = resolvedId != null ? "/segments/" + resolvedId + "/contacts" : "/contacts";
         String pathWithQuery = basePath + URLHelper.parse(params);
         return execute(pathWithQuery, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListContactsResponseSuccess.class);
-    }
-
-    /**
-     * Lazily iterates all contacts of a segment (or all global contacts if {@code options} has no segment),
-     * fetching pages of 100 and following the {@code after} cursor until there are no more.
-     *
-     * @param options The options specifying an optional segment/audience ID.
-     * @return An Iterable over all contacts. API errors are thrown while iterating as a
-     *         {@link com.resend.core.exception.ResendUncheckedException}.
-     */
-    public Iterable<Contact> listAll(ListContactsOptions options) {
-        return listAll(options, null, null);
-    }
-
-    /**
-     * Lazily iterates all contacts of a segment (or all global contacts if {@code options} has no segment),
-     * fetching pages of {@code params.limit} (100 by default) and following the {@code after} cursor until there
-     * are no more. {@code after}/{@code before} in {@code params} are ignored.
-     *
-     * @param options The options specifying an optional segment/audience ID.
-     * @param params  The params used to customize the page size, or {@code null}.
-     * @return An Iterable over all contacts. API errors are thrown while iterating as a
-     *         {@link com.resend.core.exception.ResendUncheckedException}.
-     */
-    public Iterable<Contact> listAll(ListContactsOptions options, ListParams params) {
-        return listAll(options, params, null);
-    }
-
-    /**
-     * Lazily iterates all contacts of a segment (or all global contacts if {@code options} has no segment),
-     * fetching pages of {@code params.limit} (100 by default) and following the {@code after} cursor until there
-     * are no more. {@code after}/{@code before} in {@code params} are ignored.
-     *
-     * @param options The options specifying an optional segment/audience ID.
-     * @param params  The params used to customize the page size, or {@code null}.
-     * @param requestOptions The per-request options applied to every page request, or {@code null} for none.
-     * @return An Iterable over all contacts. API errors are thrown while iterating as a
-     *         {@link com.resend.core.exception.ResendUncheckedException}.
-     */
-    public Iterable<Contact> listAll(ListContactsOptions options, ListParams params, RequestOptions requestOptions) {
-        return new AutoPager<>(params, page -> list(options, page, requestOptions),
-                ListContactsResponseSuccess::getData, ListContactsResponseSuccess::hasMore, Contact::getId);
     }
 
     /**

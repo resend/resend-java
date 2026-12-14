@@ -83,6 +83,29 @@ public final class Domains extends BaseService {
     }
 
     /**
+     * Retrieves the Domain Connect link of a domain, which applies its DNS records at a supported DNS provider.
+     *
+     * @param domainId The unique identifier of the domain.
+     * @return A GetDomainConnectLinkResponse with the DNS provider and links when Domain Connect is supported.
+     * @throws ResendException If an error occurs during the connect link retrieval process.
+     */
+    public GetDomainConnectLinkResponse getConnectLink(String domainId) throws ResendException {
+        return getConnectLink(domainId, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves the Domain Connect link of a domain, which applies its DNS records at a supported DNS provider.
+     *
+     * @param domainId The unique identifier of the domain.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A GetDomainConnectLinkResponse with the DNS provider and links when Domain Connect is supported.
+     * @throws ResendException If an error occurs during the connect link retrieval process.
+     */
+    public GetDomainConnectLinkResponse getConnectLink(String domainId, RequestOptions requestOptions) throws ResendException {
+        return execute("/domains/" + domainId + "/connect-link", HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, GetDomainConnectLinkResponse.class);
+    }
+
+    /**
      * Verifies a domain based on the provided domain ID and returns a VerifyDomainResponse.
      *
      * @param domainId The unique identifier of the domain to verify.

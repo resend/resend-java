@@ -39,6 +39,14 @@ public class DomainsTest {
     private static final String VERIFY_RESPONSE_JSON =
             "{\"object\":\"domain\",\"id\":\"" + DOMAIN_ID + "\"}";
 
+    private static final String CONNECT_LINK_SUPPORTED_RESPONSE_JSON =
+            "{\"object\":\"connect_link\",\"supported\":true,\"dns_provider\":\"cloudflare\",\"links\":[" +
+            "{\"purpose\":\"mail\",\"url\":\"https://domainconnect.cloudflare.com/mail\"}," +
+            "{\"purpose\":\"tracking\",\"url\":\"https://domainconnect.cloudflare.com/tracking\"}]}";
+
+    private static final String CONNECT_LINK_UNSUPPORTED_RESPONSE_JSON =
+            "{\"object\":\"connect_link\",\"supported\":false}";
+
     private static final String REMOVE_RESPONSE_JSON =
             "{\"object\":\"domain\",\"id\":\"" + DOMAIN_ID + "\",\"deleted\":true}";
 
@@ -117,6 +125,52 @@ public class DomainsTest {
                 .thenReturn(httpResponse);
 
         assertThrows(ResendException.class, () -> domains.get(DOMAIN_ID));
+    }
+
+    @Test
+    public void testGetConnectLink_Supported_ReturnsProviderAndLinks() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, CONNECT_LINK_SUPPORTED_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/domains/" + DOMAIN_ID + "/connect-link"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        GetDomainConnectLinkResponse response = domains.getConnectLink(DOMAIN_ID);
+
+        assertEquals("connect_link", response.getObject());
+        assertTrue(response.isSupported());
+        assertEquals("cloudflare", response.getDnsProvider());
+        assertEquals(2, response.getLinks().size());
+        assertEquals("mail", response.getLinks().get(0).getPurpose());
+        assertEquals("https://domainconnect.cloudflare.com/mail", response.getLinks().get(0).getUrl());
+        assertEquals("tracking", response.getLinks().get(1).getPurpose());
+        assertEquals("https://domainconnect.cloudflare.com/tracking", response.getLinks().get(1).getUrl());
+    }
+
+    @Test
+    public void testGetConnectLink_Unsupported_OmitsProviderAndLinks() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, CONNECT_LINK_UNSUPPORTED_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/domains/" + DOMAIN_ID + "/connect-link"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        GetDomainConnectLinkResponse response = domains.getConnectLink(DOMAIN_ID);
+
+        assertEquals("connect_link", response.getObject());
+        assertFalse(response.isSupported());
+        assertNull(response.getDnsProvider());
+        assertNull(response.getLinks());
+    }
+
+    @Test
+    public void testGetConnectLink_ApiError_ThrowsResendException() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(404,
+                "{\"name\":\"not_found\",\"message\":\"Domain not found\"}", false);
+
+        when(httpClient.perform(eq("/domains/" + DOMAIN_ID + "/connect-link"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        ResendException ex = assertThrows(ResendException.class, () -> domains.getConnectLink(DOMAIN_ID));
+        assertEquals(404, (int) ex.getStatusCode());
     }
 
     @Test

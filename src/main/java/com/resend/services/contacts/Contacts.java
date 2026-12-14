@@ -179,7 +179,7 @@ public class Contacts extends BaseService {
      * the contacts are fetched from that segment. When both are provided, {@code segmentId}
      * takes precedence. If neither is set, all global contacts are returned.</p>
      *
-     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page with
+     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 20 items. Pass a {@code limit} and page with
      * {@code after}.
      * See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *
@@ -198,7 +198,7 @@ public class Contacts extends BaseService {
      * the contacts are fetched from that segment. When both are provided, {@code segmentId}
      * takes precedence. If neither is set, all global contacts are returned.</p>
      *
-     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 100 items. Pass a {@code limit} and page with
+     * <p>When scoped to a segment, from March 9, 2027, without a limit this returns only the first 20 items. Pass a {@code limit} and page with
      * {@code after}.
      * See <a href="https://resend.com/docs/api-reference/pagination">https://resend.com/docs/api-reference/pagination</a></p>
      *

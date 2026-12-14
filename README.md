@@ -148,7 +148,7 @@ ambiguous between overloads, for example `topics().list(null)`; cast it, as in `
 ### Pagination
 
 Today, listing API keys, audiences, broadcasts, domains, segments or the contacts of a segment without a `limit` returns
-every item. From March 9, 2027, these calls return only the first 100 items (check `hasMore()`), like every other list
+every item. From March 9, 2027, these calls return only the first 20 items (check `hasMore()`), like every other list
 endpoint. To page through results, pass a `limit` (1-100) in `ListParams` and set `after`:
 
 ```java

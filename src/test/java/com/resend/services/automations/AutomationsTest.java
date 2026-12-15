@@ -324,4 +324,114 @@ public class AutomationsTest {
         assertEquals("quota_exceeded", response.getData().get(0).getStatus().getValue());
         assertEquals("skipped", response.getData().get(1).getStatus().getValue());
     }
+
+    @Test
+    public void testSkipRepeatsStep_Always() {
+        AutomationStep step = AutomationStep.skipRepeats("once").always().build();
+
+        assertEquals("once", step.getKey());
+        assertEquals(StepType.SKIP_REPEATS, step.getType());
+        assertEquals(1, step.getConfig().size());
+        assertEquals("always", step.getConfig().get("skip"));
+    }
+
+    @Test
+    public void testSkipRepeatsStep_ForDuration() {
+        AutomationStep step = AutomationStep.skipRepeats("once").forDuration("7 days").build();
+
+        assertEquals(StepType.SKIP_REPEATS, step.getType());
+        assertEquals(2, step.getConfig().size());
+        assertEquals("for", step.getConfig().get("skip"));
+        assertEquals("7 days", step.getConfig().get("duration"));
+    }
+
+    @Test
+    public void testSkipRepeatsStep_AlwaysAfterForDurationDropsDuration() {
+        AutomationStep step = AutomationStep.skipRepeats("once").forDuration("7 days").always().build();
+
+        assertEquals(1, step.getConfig().size());
+        assertEquals("always", step.getConfig().get("skip"));
+    }
+
+    @Test
+    public void testCreateAutomation_WithSkipRepeatsStep_SendsConfig() throws ResendException {
+        CreateAutomationOptions createOptions = CreateAutomationOptions.builder()
+                .name("Welcome")
+                .steps(
+                        AutomationStep.trigger("trigger").eventName("user.created").build(),
+                        AutomationStep.skipRepeats("once").forDuration("30 days").build(),
+                        AutomationStep.sendEmail("welcome").template("tmpl_123").build())
+                .connections(
+                        AutomationConnection.builder().from("trigger").to("once").build(),
+                        AutomationConnection.builder().from("once").to("welcome").build())
+                .build();
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, CREATE_AUTOMATION_JSON, true);
+
+        when(httpClient.perform(eq("/automations"), anyString(), eq(HttpMethod.POST),
+                argThat((String body) -> body.contains("\"type\":\"skip_repeats\"")
+                        && body.contains("\"skip\":\"for\"")
+                        && body.contains("\"duration\":\"30 days\"")),
+                any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        CreateAutomationResponseSuccess response = automations.create(createOptions);
+
+        assertNotNull(response);
+        assertEquals(AUTOMATION_ID, response.getId());
+    }
+
+    @Test
+    public void testGetAutomation_WithSkipRepeatsSteps() throws ResendException {
+        String json = GET_AUTOMATION_JSON.replace("\"steps\":[]",
+                "\"steps\":[" +
+                "{\"key\":\"once\",\"type\":\"skip_repeats\",\"config\":{\"skip\":\"always\"}}," +
+                "{\"key\":\"weekly\",\"type\":\"skip_repeats\",\"config\":{\"skip\":\"for\",\"duration\":\"7 days\"}}" +
+                "]");
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, json, true);
+
+        when(httpClient.perform(eq("/automations/" + AUTOMATION_ID), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        Automation response = automations.get(AUTOMATION_ID);
+
+        AutomationStepResponse always = response.getSteps().get(0);
+        assertEquals(StepType.SKIP_REPEATS, always.getType());
+        assertEquals("always", always.getConfig().get("skip"));
+
+        AutomationStepResponse forDuration = response.getSteps().get(1);
+        assertEquals(StepType.SKIP_REPEATS, forDuration.getType());
+        assertEquals("for", forDuration.getConfig().get("skip"));
+        assertEquals("7 days", forDuration.getConfig().get("duration"));
+    }
+
+    @Test
+    public void testGetAutomationRun_SkippedBySkipRepeats() throws ResendException {
+        GetAutomationRunOptions options = GetAutomationRunOptions.builder()
+                .automationId(AUTOMATION_ID)
+                .runId("run_2")
+                .build();
+        String json = "{\"object\":\"automation_run\",\"id\":\"run_2\",\"status\":\"skipped\"," +
+                "\"started_at\":\"2024-12-01 10:00:00+00\",\"completed_at\":\"2024-12-01 10:00:01+00\"," +
+                "\"created_at\":\"2024-12-01 10:00:00+00\",\"steps\":[" +
+                "{\"key\":\"once\",\"type\":\"skip_repeats\",\"status\":\"skipped\"," +
+                "\"started_at\":\"2024-12-01 10:00:00+00\",\"completed_at\":\"2024-12-01 10:00:01+00\"," +
+                "\"output\":{\"skipped\":true,\"reason\":\"skip_repeats\",\"blocking_run_id\":\"run_1\",\"contact_id\":\"contact_1\"}," +
+                "\"error\":null,\"created_at\":\"2024-12-01 10:00:00+00\"}]}";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, json, true);
+
+        when(httpClient.perform(eq("/automations/" + AUTOMATION_ID + "/runs/run_2"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        AutomationRun response = automations.getRun(options);
+
+        assertEquals(RunStatus.SKIPPED, response.getStatus());
+        AutomationRunStep step = response.getSteps().get(0);
+        assertEquals(StepType.SKIP_REPEATS, step.getType());
+        assertEquals("skipped", step.getStatus());
+        java.util.Map<String, Object> output = (java.util.Map<String, Object>) step.getOutput();
+        assertEquals(Boolean.TRUE, output.get("skipped"));
+        assertEquals("skip_repeats", output.get("reason"));
+        assertEquals("run_1", output.get("blocking_run_id"));
+        assertEquals("contact_1", output.get("contact_id"));
+    }
 }

@@ -22,7 +22,9 @@ public enum StepType {
     /** Step that deletes a contact. */
     CONTACT_DELETE("contact_delete"),
     /** Step that adds a contact to a segment. */
-    ADD_TO_SEGMENT("add_to_segment");
+    ADD_TO_SEGMENT("add_to_segment"),
+    /** Step that lets each contact through only once (or once per time window). */
+    SKIP_REPEATS("skip_repeats");
 
     private final String value;
 

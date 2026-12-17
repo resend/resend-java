@@ -466,4 +466,87 @@ public class AutomationsTest {
         assertEquals("run_1", output.get("blocking_run_id"));
         assertEquals("contact_1", output.get("contact_id"));
     }
+
+    @Test
+    public void testTopicUpdateStep_OptIn() {
+        AutomationStep step = AutomationStep.topicUpdate("topics")
+                .topicId("b6d24b8e-af0b-4c3c-be0c-359bbd97381e")
+                .subscription("opt_in")
+                .build();
+
+        assertEquals("topics", step.getKey());
+        assertEquals(StepType.TOPIC_UPDATE, step.getType());
+        assertEquals(2, step.getConfig().size());
+        assertEquals("b6d24b8e-af0b-4c3c-be0c-359bbd97381e", step.getConfig().get("topic_id"));
+        assertEquals("opt_in", step.getConfig().get("subscription"));
+    }
+
+    @Test
+    public void testTopicUpdateStep_OptOut() {
+        AutomationStep step = AutomationStep.topicUpdate("topics")
+                .topicId("b6d24b8e-af0b-4c3c-be0c-359bbd97381e")
+                .subscription("opt_out")
+                .build();
+
+        assertEquals(StepType.TOPIC_UPDATE, step.getType());
+        assertEquals(2, step.getConfig().size());
+        assertEquals("b6d24b8e-af0b-4c3c-be0c-359bbd97381e", step.getConfig().get("topic_id"));
+        assertEquals("opt_out", step.getConfig().get("subscription"));
+    }
+
+    @Test
+    public void testCreateAutomation_WithTopicUpdateStep_SendsConfig() throws ResendException {
+        CreateAutomationOptions createOptions = CreateAutomationOptions.builder()
+                .name("Welcome")
+                .steps(
+                        AutomationStep.trigger("trigger").eventName("user.created").build(),
+                        AutomationStep.topicUpdate("topics")
+                                .topicId("b6d24b8e-af0b-4c3c-be0c-359bbd97381e")
+                                .subscription("opt_in")
+                                .build(),
+                        AutomationStep.sendEmail("welcome").template("tmpl_123").build())
+                .connections(
+                        AutomationConnection.builder().from("trigger").to("topics").build(),
+                        AutomationConnection.builder().from("topics").to("welcome").build())
+                .build();
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, CREATE_AUTOMATION_JSON, true);
+
+        when(httpClient.perform(eq("/automations"), anyString(), eq(HttpMethod.POST),
+                argThat((String body) -> body.contains("\"type\":\"topic_update\"")
+                        && body.contains("\"topic_id\":\"b6d24b8e-af0b-4c3c-be0c-359bbd97381e\"")
+                        && body.contains("\"subscription\":\"opt_in\"")),
+                any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        CreateAutomationResponseSuccess response = automations.create(createOptions);
+
+        assertNotNull(response);
+        assertEquals(AUTOMATION_ID, response.getId());
+    }
+
+    @Test
+    public void testGetAutomation_WithTopicUpdateSteps() throws ResendException {
+        String json = GET_AUTOMATION_JSON.replace("\"steps\":[]",
+                "\"steps\":[" +
+                "{\"key\":\"opt-in\",\"type\":\"topic_update\",\"config\":{\"topic_id\":\"topic_1\",\"subscription\":\"opt_in\"}}," +
+                "{\"key\":\"opt-out\",\"type\":\"topic_update\",\"config\":{\"topic_id\":\"topic_2\",\"subscription\":\"opt_out\"}}" +
+                "]");
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, json, true);
+
+        when(httpClient.perform(eq("/automations/" + AUTOMATION_ID), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        Automation response = automations.get(AUTOMATION_ID);
+
+        AutomationStepResponse optIn = response.getSteps().get(0);
+        assertEquals("opt-in", optIn.getKey());
+        assertEquals(StepType.TOPIC_UPDATE, optIn.getType());
+        assertEquals("topic_1", optIn.getConfig().get("topic_id"));
+        assertEquals("opt_in", optIn.getConfig().get("subscription"));
+
+        AutomationStepResponse optOut = response.getSteps().get(1);
+        assertEquals(StepType.TOPIC_UPDATE, optOut.getType());
+        assertEquals("topic_2", optOut.getConfig().get("topic_id"));
+        assertEquals("opt_out", optOut.getConfig().get("subscription"));
+    }
 }

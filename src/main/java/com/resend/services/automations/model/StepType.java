@@ -24,7 +24,9 @@ public enum StepType {
     /** Step that adds a contact to a segment. */
     ADD_TO_SEGMENT("add_to_segment"),
     /** Step that lets each contact through only once (or once per time window). */
-    SKIP_REPEATS("skip_repeats");
+    SKIP_REPEATS("skip_repeats"),
+    /** Step that sets a contact's subscription to one topic. */
+    TOPIC_UPDATE("topic_update");
 
     private final String value;
 

@@ -149,6 +149,16 @@ public class AutomationStep {
     }
 
     /**
+     * Creates a new skip_repeats step builder.
+     *
+     * @param key The step key.
+     * @return A new SkipRepeatsStepBuilder instance.
+     */
+    public static SkipRepeatsStepBuilder skipRepeats(String key) {
+        return new SkipRepeatsStepBuilder(key);
+    }
+
+    /**
      * Builder class for constructing AutomationStep objects.
      */
     public static class Builder {

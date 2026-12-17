@@ -40,9 +40,40 @@ public class SkipRepeatsStepBuilder extends AbstractStepBuilder<SkipRepeatsStepB
      * @param duration The window as a human-readable duration (e.g., "1 hour", "7 days", "4 weeks").
      *                 Must be between 1 hour and 90 days.
      * @return The builder instance.
+     * @throws IllegalArgumentException if {@code duration} is null or blank.
      */
     public SkipRepeatsStepBuilder forDuration(String duration) {
+        if (isBlank(duration)) {
+            throw new IllegalArgumentException("duration must not be null or blank");
+        }
         addConfig("skip", "for");
         return addConfig("duration", duration);
+    }
+
+    /**
+     * Builds a new skip_repeats AutomationStep.
+     *
+     * @return A new AutomationStep.
+     * @throws IllegalArgumentException if neither {@link #always()} nor {@link #forDuration(String)} was called.
+     */
+    @Override
+    public AutomationStep build() {
+        if (!config.containsKey("skip")) {
+            throw new IllegalArgumentException("skip must be set by calling always() or forDuration(duration)");
+        }
+        return super.build();
+    }
+
+    private static boolean isBlank(String value) {
+        if (value == null) {
+            return true;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (!Character.isWhitespace(c) && !Character.isSpaceChar(c)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

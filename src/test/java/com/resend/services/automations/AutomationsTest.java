@@ -354,6 +354,38 @@ public class AutomationsTest {
     }
 
     @Test
+    public void testSkipRepeatsStep_WithoutMode_Throws() {
+        SkipRepeatsStepBuilder builder = AutomationStep.skipRepeats("once");
+
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
+    public void testSkipRepeatsStep_ForDurationNull_Throws() {
+        SkipRepeatsStepBuilder builder = AutomationStep.skipRepeats("once");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.forDuration(null));
+    }
+
+    @Test
+    public void testSkipRepeatsStep_ForDurationBlank_Throws() {
+        SkipRepeatsStepBuilder builder = AutomationStep.skipRepeats("once");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.forDuration(" \t "));
+    }
+
+    @Test
+    public void testSkipRepeatsStep_RejectedForDurationKeepsPreviousMode() {
+        SkipRepeatsStepBuilder builder = AutomationStep.skipRepeats("once").always();
+
+        assertThrows(IllegalArgumentException.class, () -> builder.forDuration(""));
+
+        AutomationStep step = builder.build();
+        assertEquals(1, step.getConfig().size());
+        assertEquals("always", step.getConfig().get("skip"));
+    }
+
+    @Test
     public void testCreateAutomation_WithSkipRepeatsStep_SendsConfig() throws ResendException {
         CreateAutomationOptions createOptions = CreateAutomationOptions.builder()
                 .name("Welcome")

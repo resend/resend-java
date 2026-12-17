@@ -159,6 +159,16 @@ public class AutomationStep {
     }
 
     /**
+     * Creates a new topic_update step builder.
+     *
+     * @param key The step key.
+     * @return A new TopicUpdateStepBuilder instance.
+     */
+    public static TopicUpdateStepBuilder topicUpdate(String key) {
+        return new TopicUpdateStepBuilder(key);
+    }
+
+    /**
      * Builder class for constructing AutomationStep objects.
      */
     public static class Builder {

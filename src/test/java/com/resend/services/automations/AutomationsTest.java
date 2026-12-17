@@ -549,4 +549,82 @@ public class AutomationsTest {
         assertEquals("topic_2", optOut.getConfig().get("topic_id"));
         assertEquals("opt_out", optOut.getConfig().get("subscription"));
     }
+
+    @Test
+    public void testTopicUpdateStep_WithoutFields_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics");
+
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
+    public void testTopicUpdateStep_WithoutSubscription_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics")
+                .topicId("b6d24b8e-af0b-4c3c-be0c-359bbd97381e");
+
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
+    public void testTopicUpdateStep_WithoutTopicId_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics").subscription("opt_in");
+
+        assertThrows(IllegalArgumentException.class, builder::build);
+    }
+
+    @Test
+    public void testTopicUpdateStep_TopicIdNull_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.topicId(null));
+    }
+
+    @Test
+    public void testTopicUpdateStep_TopicIdBlank_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.topicId(" \t "));
+    }
+
+    @Test
+    public void testTopicUpdateStep_SubscriptionNull_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.subscription(null));
+    }
+
+    @Test
+    public void testTopicUpdateStep_SubscriptionInvalid_Throws() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.subscription("opt_inout"));
+    }
+
+    @Test
+    public void testTopicUpdateStep_RejectedTopicIdKeepsPrevious() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics")
+                .topicId("topic_1")
+                .subscription("opt_in");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.topicId(""));
+
+        AutomationStep step = builder.build();
+        assertEquals(2, step.getConfig().size());
+        assertEquals("topic_1", step.getConfig().get("topic_id"));
+        assertEquals("opt_in", step.getConfig().get("subscription"));
+    }
+
+    @Test
+    public void testTopicUpdateStep_RejectedSubscriptionKeepsPrevious() {
+        TopicUpdateStepBuilder builder = AutomationStep.topicUpdate("topics")
+                .topicId("topic_1")
+                .subscription("opt_out");
+
+        assertThrows(IllegalArgumentException.class, () -> builder.subscription("always"));
+
+        AutomationStep step = builder.build();
+        assertEquals(2, step.getConfig().size());
+        assertEquals("topic_1", step.getConfig().get("topic_id"));
+        assertEquals("opt_out", step.getConfig().get("subscription"));
+    }
 }

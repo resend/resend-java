@@ -46,6 +46,12 @@ public class Email {
     @JsonProperty("message_id")
     private String messageId;
 
+    @JsonProperty("scheduled_at")
+    private String scheduledAt;
+
+    @JsonProperty("tags")
+    private List<Tag> tags;
+
     /**
      * Default constructor.
      */
@@ -291,6 +297,38 @@ public class Email {
      */
     public void setMessageId(String messageId) {
         this.messageId = messageId;
+    }
+
+    /**
+     * Get the scheduled send time of the email.
+     * @return The scheduled send time, or null if the email was not scheduled.
+     */
+    public String getScheduledAt() {
+        return scheduledAt;
+    }
+
+    /**
+     * Set the scheduled send time of the email.
+     * @param scheduledAt The scheduled send time.
+     */
+    public void setScheduledAt(String scheduledAt) {
+        this.scheduledAt = scheduledAt;
+    }
+
+    /**
+     * Get the tags of the email.
+     * @return The list of tags.
+     */
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    /**
+     * Set the tags of the email.
+     * @param tags The list of tags.
+     */
+    public void setTags(List<Tag> tags) {
+        this.tags = tags;
     }
 }
 

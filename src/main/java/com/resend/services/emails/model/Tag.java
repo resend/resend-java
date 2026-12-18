@@ -1,10 +1,13 @@
 package com.resend.services.emails.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 
 /**
  * Represents a tag associated with an email.
  */
+@JsonDeserialize(builder = Tag.Builder.class)
 public class Tag {
 
     @JsonProperty("name")
@@ -48,6 +51,7 @@ public class Tag {
     /**
      * A builder for constructing Tag objects.
      */
+    @JsonPOJOBuilder(withPrefix = "")
     public static class Builder {
         /**
          * Creates a new Builder instance.

@@ -56,6 +56,19 @@ public class CreateEmailOptionsTest {
     }
 
     @Test
+    public void tagsSerializeAsNameAndValue() {
+        CreateEmailOptions options = base()
+                .addTag(Tag.builder().name("category").value("confirm_email").build())
+                .build();
+
+        JsonNode json = new ObjectMapper().valueToTree(options);
+        JsonNode tag = json.get("tags").get(0);
+        assertEquals(2, tag.size());
+        assertEquals("category", tag.get("name").asText());
+        assertEquals("confirm_email", tag.get("value").asText());
+    }
+
+    @Test
     public void attachmentsListAcceptsImmutableListAndAllowsAddAttachment() {
         Attachment first = Attachment.builder().fileName("a.txt").content("YQ==").build();
         Attachment second = Attachment.builder().fileName("b.txt").content("Yg==").build();

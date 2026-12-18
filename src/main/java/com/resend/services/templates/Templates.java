@@ -78,7 +78,7 @@ public final class Templates extends BaseService {
      * @throws ResendException If an error occurs while retrieving the template.
      */
     public GetTemplateResponseSuccess get(String templateId, RequestOptions requestOptions) throws ResendException {
-        return execute("/templates/" + templateId, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, GetTemplateResponseSuccess.class);
+        return execute("/templates/" + URLHelper.encodePathSegment(templateId), HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, GetTemplateResponseSuccess.class);
     }
 
     /**
@@ -149,7 +149,7 @@ public final class Templates extends BaseService {
      */
     public UpdateTemplateResponseSuccess update(String templateId, UpdateTemplateOptions options, RequestOptions requestOptions) throws ResendException {
         String payload = super.resendMapper.writeValue(options);
-        return execute("/templates/" + templateId, HttpMethod.PATCH, payload, MediaType.get("application/json"), requestOptions, UpdateTemplateResponseSuccess.class);
+        return execute("/templates/" + URLHelper.encodePathSegment(templateId), HttpMethod.PATCH, payload, MediaType.get("application/json"), requestOptions, UpdateTemplateResponseSuccess.class);
     }
 
     /**
@@ -172,7 +172,7 @@ public final class Templates extends BaseService {
      * @throws ResendException If an error occurs while deleting the template.
      */
     public DeleteTemplateResponseSuccess remove(String templateId, RequestOptions requestOptions) throws ResendException {
-        return execute("/templates/" + templateId, HttpMethod.DELETE, null, MediaType.get("application/json"), requestOptions, DeleteTemplateResponseSuccess.class);
+        return execute("/templates/" + URLHelper.encodePathSegment(templateId), HttpMethod.DELETE, null, MediaType.get("application/json"), requestOptions, DeleteTemplateResponseSuccess.class);
     }
 
     /**
@@ -195,7 +195,7 @@ public final class Templates extends BaseService {
      * @throws ResendException If an error occurs while duplicating the template.
      */
     public DuplicateTemplateResponseSuccess duplicate(String templateId, RequestOptions requestOptions) throws ResendException {
-        return execute("/templates/" + templateId + "/duplicate", HttpMethod.POST, "", MediaType.get("application/json"), requestOptions, DuplicateTemplateResponseSuccess.class);
+        return execute("/templates/" + URLHelper.encodePathSegment(templateId) + "/duplicate", HttpMethod.POST, "", MediaType.get("application/json"), requestOptions, DuplicateTemplateResponseSuccess.class);
     }
 
     /**
@@ -218,6 +218,6 @@ public final class Templates extends BaseService {
      * @throws ResendException If an error occurs while publishing the template.
      */
     public PublishTemplateResponseSuccess publish(String templateId, RequestOptions requestOptions) throws ResendException {
-        return execute("/templates/" + templateId + "/publish", HttpMethod.POST, "", MediaType.get("application/json"), requestOptions, PublishTemplateResponseSuccess.class);
+        return execute("/templates/" + URLHelper.encodePathSegment(templateId) + "/publish", HttpMethod.POST, "", MediaType.get("application/json"), requestOptions, PublishTemplateResponseSuccess.class);
     }
 }

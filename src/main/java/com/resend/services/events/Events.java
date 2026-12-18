@@ -78,7 +78,7 @@ public class Events extends BaseService {
      * @throws ResendException If an error occurs while retrieving the event.
      */
     public Event get(String identifier, RequestOptions requestOptions) throws ResendException {
-        return execute("/events/" + identifier, HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, Event.class);
+        return execute("/events/" + URLHelper.encodePathSegment(identifier), HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, Event.class);
     }
 
     /**
@@ -147,7 +147,7 @@ public class Events extends BaseService {
      */
     public UpdateEventResponseSuccess update(UpdateEventOptions updateEventOptions, RequestOptions requestOptions) throws ResendException {
         String payload = super.resendMapper.writeValue(updateEventOptions);
-        return execute("/events/" + updateEventOptions.getIdentifier(), HttpMethod.PATCH, payload, MediaType.get("application/json"), requestOptions, UpdateEventResponseSuccess.class);
+        return execute("/events/" + URLHelper.encodePathSegment(updateEventOptions.getIdentifier()), HttpMethod.PATCH, payload, MediaType.get("application/json"), requestOptions, UpdateEventResponseSuccess.class);
     }
 
     /**
@@ -170,7 +170,7 @@ public class Events extends BaseService {
      * @throws ResendException If an error occurs while removing the event.
      */
     public RemoveEventResponseSuccess remove(String identifier, RequestOptions requestOptions) throws ResendException {
-        return execute("/events/" + identifier, HttpMethod.DELETE, "", null, requestOptions, RemoveEventResponseSuccess.class);
+        return execute("/events/" + URLHelper.encodePathSegment(identifier), HttpMethod.DELETE, "", null, requestOptions, RemoveEventResponseSuccess.class);
     }
 
     /**

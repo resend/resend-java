@@ -217,4 +217,52 @@ public class EventsTest {
         assertNotNull(response);
         assertEquals("user.signup", response.getEvent());
     }
+
+    @Test
+    public void testGetEvent_EncodesPathSegment() throws ResendException {
+        String eventName = "user/signup?v=1#top";
+        String encoded = "user%2Fsignup%3Fv%3D1%23top";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_EVENT_JSON, true);
+
+        when(httpClient.perform(eq("/events/" + encoded), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        Event response = events.get(eventName);
+
+        assertNotNull(response);
+        assertEquals(EVENT_ID, response.getId());
+    }
+
+    @Test
+    public void testUpdateEvent_EncodesPathSegment() throws ResendException {
+        String eventName = "user signup/v1";
+        String encoded = "user%20signup%2Fv1";
+        UpdateEventOptions updateOptions = UpdateEventOptions.builder()
+                .identifier(eventName)
+                .build();
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, UPDATE_EVENT_JSON, true);
+
+        when(httpClient.perform(eq("/events/" + encoded), anyString(), eq(HttpMethod.PATCH), anyString(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        UpdateEventResponseSuccess response = events.update(updateOptions);
+
+        assertNotNull(response);
+        assertEquals(EVENT_ID, response.getId());
+    }
+
+    @Test
+    public void testRemoveEvent_EncodesPathSegment() throws ResendException {
+        String eventName = "user/signup#1";
+        String encoded = "user%2Fsignup%231";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, REMOVE_EVENT_JSON, true);
+
+        when(httpClient.perform(eq("/events/" + encoded), anyString(), eq(HttpMethod.DELETE), eq(""), isNull()))
+                .thenReturn(httpResponse);
+
+        RemoveEventResponseSuccess response = events.remove(eventName);
+
+        assertNotNull(response);
+        assertTrue(response.getDeleted());
+    }
 }

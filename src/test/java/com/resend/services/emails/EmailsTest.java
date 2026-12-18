@@ -40,6 +40,27 @@ public class EmailsTest {
             "\"reply_to\":[\"replyto@example.com\"],\"last_event\":\"last_event_status\"," +
             "\"message_id\":\"111-222-333@email.example.com\"}";
 
+    private static final String GET_SCHEDULED_EMAIL_WITH_TAGS_JSON =
+            "{\"object\":\"email\",\"id\":\"" + EMAIL_ID + "\"," +
+            "\"from\":\"sender@example.com\",\"to\":[\"recipient@example.com\"]," +
+            "\"created_at\":\"2023-04-08 00:11:13.110779+00\"," +
+            "\"subject\":\"Test Email Subject\",\"last_event\":\"scheduled\"," +
+            "\"scheduled_at\":\"2023-04-10 09:00:00+00\"," +
+            "\"tags\":[{\"name\":\"category\",\"value\":\"confirm_email\"}]}";
+
+    private static final String GET_UNSCHEDULED_EMAIL_JSON =
+            "{\"object\":\"email\",\"id\":\"" + EMAIL_ID + "\"," +
+            "\"from\":\"sender@example.com\",\"to\":[\"recipient@example.com\"]," +
+            "\"created_at\":\"2023-04-08 00:11:13.110779+00\"," +
+            "\"subject\":\"Test Email Subject\",\"last_event\":\"delivered\"," +
+            "\"scheduled_at\":null}";
+
+    private static final String LIST_SCHEDULED_RESPONSE_JSON =
+            "{\"object\":\"list\",\"has_more\":false,\"data\":[" +
+            "{\"id\":\"email_1\",\"from\":\"sender1@example.com\",\"scheduled_at\":\"2023-04-10 09:00:00+00\"}," +
+            "{\"id\":\"email_2\",\"from\":\"sender2@example.com\",\"scheduled_at\":null}" +
+            "]}";
+
     private static final String UPDATE_RESPONSE_JSON = "{\"id\":\"" + UPDATE_EMAIL_ID + "\",\"object\":\"emails\"}";
 
     private static final String CANCEL_RESPONSE_JSON = "{\"id\":\"" + UPDATE_EMAIL_ID + "\",\"object\":\"emails\"}";
@@ -169,6 +190,38 @@ public class EmailsTest {
     }
 
     @Test
+    public void testRetrieveEmail_WithScheduledAtAndTags_Success() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_SCHEDULED_EMAIL_WITH_TAGS_JSON, true);
+
+        when(httpClient.perform(eq("/emails/" + EMAIL_ID), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        Email response = emails.get(EMAIL_ID);
+
+        assertNotNull(response);
+        assertEquals("2023-04-10 09:00:00+00", response.getScheduledAt());
+        assertNotNull(response.getTags());
+        assertEquals(1, response.getTags().size());
+        assertEquals("category", response.getTags().get(0).getName());
+        assertEquals("confirm_email", response.getTags().get(0).getValue());
+    }
+
+    @Test
+    public void testRetrieveEmail_Unscheduled_Success() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_UNSCHEDULED_EMAIL_JSON, true);
+
+        when(httpClient.perform(eq("/emails/" + EMAIL_ID), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        Email response = emails.get(EMAIL_ID);
+
+        assertNotNull(response);
+        assertEquals(EMAIL_ID, response.getId());
+        assertNull(response.getScheduledAt());
+        assertNull(response.getTags());
+    }
+
+    @Test
     public void testUpdateEmail_Success() throws ResendException {
         UpdateEmailOptions updateEmailOptions = EmailsUtil.updateEmailOptions();
         AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, UPDATE_RESPONSE_JSON, true);
@@ -260,6 +313,21 @@ public class EmailsTest {
 
         assertNotNull(response);
         assertEquals(3, response.getData().size());
+    }
+
+    @Test
+    public void testListEmails_WithScheduledAt_Success() throws ResendException {
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, LIST_SCHEDULED_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/emails"), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        ListEmailsResponseSuccess response = emails.list();
+
+        assertNotNull(response);
+        assertEquals(2, response.getData().size());
+        assertEquals("2023-04-10 09:00:00+00", response.getData().get(0).getScheduledAt());
+        assertNull(response.getData().get(1).getScheduledAt());
     }
 
     @Test

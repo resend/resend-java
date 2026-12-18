@@ -192,4 +192,80 @@ public class TemplatesTest {
         assertEquals(TEMPLATE_ID, response.getId());
         assertEquals("template", response.getObject());
     }
+
+    @Test
+    public void testGetTemplate_EncodesPathSegment() throws ResendException {
+        String alias = "reset/password?v=1#top";
+        String encoded = "reset%2Fpassword%3Fv%3D1%23top";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, GET_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/templates/" + encoded), anyString(), eq(HttpMethod.GET), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        GetTemplateResponseSuccess response = templates.get(alias);
+
+        assertNotNull(response);
+        assertEquals(TEMPLATE_ID, response.getId());
+    }
+
+    @Test
+    public void testUpdateTemplate_EncodesPathSegment() throws ResendException {
+        String alias = "reset password/v1";
+        String encoded = "reset%20password%2Fv1";
+        UpdateTemplateOptions updateOptions = TemplatesUtil.updateTemplateOptions();
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, UPDATE_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/templates/" + encoded), anyString(), eq(HttpMethod.PATCH), anyString(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        UpdateTemplateResponseSuccess response = templates.update(alias, updateOptions);
+
+        assertNotNull(response);
+        assertEquals(TEMPLATE_ID, response.getId());
+    }
+
+    @Test
+    public void testDeleteTemplate_EncodesPathSegment() throws ResendException {
+        String alias = "reset/password#1";
+        String encoded = "reset%2Fpassword%231";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, DELETE_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/templates/" + encoded), anyString(), eq(HttpMethod.DELETE), isNull(), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        DeleteTemplateResponseSuccess response = templates.remove(alias);
+
+        assertNotNull(response);
+        assertEquals(true, response.getDeleted());
+    }
+
+    @Test
+    public void testDuplicateTemplate_EncodesPathSegment() throws ResendException {
+        String alias = "reset/password?v=1";
+        String encoded = "reset%2Fpassword%3Fv%3D1";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, DUPLICATE_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/templates/" + encoded + "/duplicate"), anyString(), eq(HttpMethod.POST), eq(""), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        DuplicateTemplateResponseSuccess response = templates.duplicate(alias);
+
+        assertNotNull(response);
+        assertEquals("e169aa45-1ecf-4183-9955-b1499d5701d3", response.getId());
+    }
+
+    @Test
+    public void testPublishTemplate_EncodesPathSegment() throws ResendException {
+        String alias = "reset/password#draft";
+        String encoded = "reset%2Fpassword%23draft";
+        AbstractHttpResponse<String> httpResponse = new AbstractHttpResponse<>(200, PUBLISH_RESPONSE_JSON, true);
+
+        when(httpClient.perform(eq("/templates/" + encoded + "/publish"), anyString(), eq(HttpMethod.POST), eq(""), any(MediaType.class)))
+                .thenReturn(httpResponse);
+
+        PublishTemplateResponseSuccess response = templates.publish(alias);
+
+        assertNotNull(response);
+        assertEquals(TEMPLATE_ID, response.getId());
+    }
 }

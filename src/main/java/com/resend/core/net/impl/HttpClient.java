@@ -7,6 +7,8 @@ import com.resend.core.net.IHttpClient;
 
 import com.resend.core.net.RequestOptions;
 import okhttp3.*;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.EOFException;
@@ -382,7 +384,7 @@ public class HttpClient implements IHttpClient<String> {
             try (Response response = call.execute()) {
                 AbstractHttpResponse<String> result =
                         new AbstractHttpResponse<>(response.code(), response.body().string(), response.isSuccessful());
-                if (attempt >= retries || !isRetryable(request, response.code())) {
+                if (attempt >= retries || !isRetryable(request, response.code(), result.getBody())) {
                     return result;
                 }
                 delayMillis = retryDelayMillis(response, attempt);
@@ -396,11 +398,23 @@ public class HttpClient implements IHttpClient<String> {
         }
     }
 
-    private static boolean isRetryable(final Request request, final int statusCode) {
+    private static boolean isRetryable(final Request request, final int statusCode, final String responseBody) {
         if (statusCode == 429) {
-            return true;
+            return !isQuotaExceeded(responseBody);
         }
         return statusCode >= 500 && mayRepeat(request);
+    }
+
+    private static boolean isQuotaExceeded(final String responseBody) {
+        if (responseBody == null || responseBody.isEmpty()) {
+            return false;
+        }
+        try {
+            Object name = new JSONObject(responseBody).opt("name");
+            return "daily_quota_exceeded".equals(name) || "monthly_quota_exceeded".equals(name);
+        } catch (JSONException ignored) {
+            return false;
+        }
     }
 
     private static boolean isRetryable(final Request request, final IOException failure) {

@@ -49,6 +49,50 @@ public class HttpClientRetryTest {
     }
 
     @Test
+    public void testRetry_429QuotaExceeded_IsNotRetried() {
+        for (String errorName : new String[]{"daily_quota_exceeded", "monthly_quota_exceeded"}) {
+            String body = "{\"statusCode\":429,\"name\":\"" + errorName + "\",\"message\":\"Quota exceeded\"}";
+            Script script = new Script(statusWithBody(429, "1", body), status(200));
+            RecordingClient client = client(script, 3);
+
+            AbstractHttpResponse<String> response = client.perform("/emails", "re_test", HttpMethod.POST, "{}", JSON);
+
+            assertEquals(429, response.getCode(), errorName);
+            assertFalse(response.isSuccessful(), errorName);
+            assertEquals(body, response.getBody(), errorName);
+            assertEquals(1, script.requests.size(), errorName);
+            assertTrue(client.sleeps.isEmpty(), errorName);
+        }
+    }
+
+    @Test
+    public void testRetry_429RateLimitExceeded_IsRetried() {
+        String body = "{\"statusCode\":429,\"name\":\"rate_limit_exceeded\",\"message\":\"Too many requests\"}";
+        Script script = new Script(statusWithBody(429, null, body), status(200));
+        RecordingClient client = client(script, 2);
+
+        AbstractHttpResponse<String> response = client.perform("/emails", "re_test", HttpMethod.GET, null, null);
+
+        assertEquals(200, response.getCode());
+        assertTrue(response.isSuccessful());
+        assertEquals(2, script.requests.size());
+        assertEquals(1, client.sleeps.size());
+    }
+
+    @Test
+    public void testRetry_429NonJsonBody_IsRetried() {
+        Script script = new Script(statusWithBody(429, null, "Too Many Requests"), status(200));
+        RecordingClient client = client(script, 2);
+
+        AbstractHttpResponse<String> response = client.perform("/emails", "re_test", HttpMethod.GET, null, null);
+
+        assertEquals(200, response.getCode());
+        assertTrue(response.isSuccessful());
+        assertEquals(2, script.requests.size());
+        assertEquals(1, client.sleeps.size());
+    }
+
+    @Test
     public void testRetry_ServerErrorUntilExhausted_ReturnsLastResponse() {
         Script script = new Script(status(503));
         RecordingClient client = client(script, 2);
@@ -529,6 +573,10 @@ public class HttpClientRetryTest {
         return new Step(code, retryAfter, null);
     }
 
+    private static Step statusWithBody(final int code, final String retryAfter, final String responseBody) {
+        return new Step(code, retryAfter, responseBody, null);
+    }
+
     private static Step failure(final IOException failure) {
         return new Step(0, null, failure);
     }
@@ -605,11 +653,17 @@ public class HttpClientRetryTest {
 
         private final int code;
         private final String retryAfter;
+        private final String responseBody;
         private final IOException failure;
 
         Step(final int code, final String retryAfter, final IOException failure) {
+            this(code, retryAfter, "{}", failure);
+        }
+
+        Step(final int code, final String retryAfter, final String responseBody, final IOException failure) {
             this.code = code;
             this.retryAfter = retryAfter;
+            this.responseBody = responseBody;
             this.failure = failure;
         }
     }
@@ -642,7 +696,7 @@ public class HttpClientRetryTest {
                     .protocol(Protocol.HTTP_1_1)
                     .code(step.code)
                     .message("stub")
-                    .body(ResponseBody.create("{}", JSON));
+                    .body(ResponseBody.create(step.responseBody, JSON));
             if (step.retryAfter != null) {
                 response.header("Retry-After", step.retryAfter);
             }

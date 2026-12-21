@@ -65,7 +65,7 @@ public class Resend {
      *
      * <pre>{@code
      * Resend resend = Resend.builder()
-     *         .apiKey("re_123")
+     *         .apiKey(System.getenv("RESEND_API_KEY"))
      *         .readTimeout(Duration.ofSeconds(30))
      *         .build();
      * }</pre>

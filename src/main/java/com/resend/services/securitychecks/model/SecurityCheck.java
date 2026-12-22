@@ -138,6 +138,7 @@ public class SecurityCheck {
 
     /**
      * Gets how many API keys, apps, client versions, or members the check flags. List the check's findings to see them.
+     * Members are only listed in the dashboard.
      *
      * @return the finding count
      */

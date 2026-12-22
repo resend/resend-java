@@ -2,8 +2,6 @@ package com.resend.services.securitychecks.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.List;
-
 /**
  * Represents a security check, with the result of its latest run.
  */
@@ -21,8 +19,8 @@ public class SecurityCheck {
     @JsonProperty("status")
     private String status;
 
-    @JsonProperty("title")
-    private String title;
+    @JsonProperty("name")
+    private String name;
 
     @JsonProperty("description")
     private String description;
@@ -33,17 +31,14 @@ public class SecurityCheck {
     @JsonProperty("dashboard_url")
     private String dashboardUrl;
 
-    @JsonProperty("evaluated_at")
-    private String evaluatedAt;
+    @JsonProperty("updated_at")
+    private String updatedAt;
 
     @JsonProperty("status_changed_at")
     private String statusChangedAt;
 
     @JsonProperty("finding_count")
     private Integer findingCount;
-
-    @JsonProperty("findings")
-    private List<SecurityCheckFinding> findings;
 
     /**
      * Default constructor.
@@ -90,10 +85,10 @@ public class SecurityCheck {
     /**
      * Gets the check's name.
      *
-     * @return the title
+     * @return the name
      */
-    public String getTitle() {
-        return title;
+    public String getName() {
+        return name;
     }
 
     /**
@@ -126,10 +121,10 @@ public class SecurityCheck {
     /**
      * Gets the time of the latest run.
      *
-     * @return the evaluation time, or null when the check hasn't run yet
+     * @return the update time, or null when the check hasn't run yet
      */
-    public String getEvaluatedAt() {
-        return evaluatedAt;
+    public String getUpdatedAt() {
+        return updatedAt;
     }
 
     /**
@@ -142,20 +137,12 @@ public class SecurityCheck {
     }
 
     /**
-     * Gets the total number of findings, which can be larger than the findings list.
+     * Gets how many API keys, apps, client versions, or members the check flags. List the check's findings to see them.
+     * Members are only listed in the dashboard.
      *
      * @return the finding count
      */
     public Integer getFindingCount() {
         return findingCount;
-    }
-
-    /**
-     * Gets the things that make the check fail.
-     *
-     * @return the findings
-     */
-    public List<SecurityCheckFinding> getFindings() {
-        return findings;
     }
 }

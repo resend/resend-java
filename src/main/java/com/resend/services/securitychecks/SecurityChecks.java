@@ -6,6 +6,7 @@ import com.resend.core.net.HttpMethod;
 import com.resend.core.net.IHttpClient;
 import com.resend.core.net.RequestOptions;
 import com.resend.core.service.BaseService;
+import com.resend.services.securitychecks.model.ListSecurityCheckFindingsResponseSuccess;
 import com.resend.services.securitychecks.model.ListSecurityChecksResponseSuccess;
 import com.resend.services.securitychecks.model.RecheckSecurityChecksResponseSuccess;
 import com.resend.services.securitychecks.model.SecurityCheck;
@@ -80,8 +81,34 @@ public class SecurityChecks extends BaseService {
     }
 
     /**
-     * Requests a new run of every security check. The API answers 429 when a recheck was
-     * requested or finished in the last 15 seconds.
+     * Retrieves the API keys, apps, or client versions that a security check flags.
+     * The API answers 403 for {@code members.*} checks.
+     *
+     * @param securityCheckId The security check ID.
+     * @return A ListSecurityCheckFindingsResponseSuccess containing the findings.
+     * @throws ResendException If an error occurs while listing the findings.
+     */
+    public ListSecurityCheckFindingsResponseSuccess listFindings(String securityCheckId) throws ResendException {
+        return listFindings(securityCheckId, (RequestOptions) null);
+    }
+
+    /**
+     * Retrieves the API keys, apps, or client versions that a security check flags.
+     * The API answers 403 for {@code members.*} checks.
+     *
+     * @param securityCheckId The security check ID.
+     * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
+     * @return A ListSecurityCheckFindingsResponseSuccess containing the findings.
+     * @throws ResendException If an error occurs while listing the findings.
+     */
+    public ListSecurityCheckFindingsResponseSuccess listFindings(String securityCheckId, RequestOptions requestOptions) throws ResendException {
+        return execute("/security-checks/" + URLHelper.encodePathSegment(securityCheckId) + "/findings", HttpMethod.GET, null, MediaType.get("application/json"), requestOptions, ListSecurityCheckFindingsResponseSuccess.class);
+    }
+
+    /**
+     * Requests a new run of every security check. No new run starts when a recheck was
+     * requested or finished in the last 15 seconds. The API answers 429 after 10 rechecks
+     * in an hour or 50 in a day.
      *
      * @return A RecheckSecurityChecksResponseSuccess acknowledging the request.
      * @throws ResendException If an error occurs while requesting the recheck.
@@ -91,8 +118,9 @@ public class SecurityChecks extends BaseService {
     }
 
     /**
-     * Requests a new run of every security check. The API answers 429 when a recheck was
-     * requested or finished in the last 15 seconds.
+     * Requests a new run of every security check. No new run starts when a recheck was
+     * requested or finished in the last 15 seconds. The API answers 429 after 10 rechecks
+     * in an hour or 50 in a day.
      *
      * @param requestOptions The per-request options (timeout, retries, idempotency key, headers), or {@code null} for none.
      * @return A RecheckSecurityChecksResponseSuccess acknowledging the request.

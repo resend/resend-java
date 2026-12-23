@@ -20,6 +20,7 @@ import com.resend.services.topics.Topics;
 import com.resend.services.events.Events;
 import com.resend.services.logs.Logs;
 import com.resend.services.oauthgrants.OAuthGrants;
+import com.resend.services.securitychecks.SecurityChecks;
 import com.resend.services.templates.Templates;
 import com.resend.services.usage.Usage;
 import okhttp3.OkHttpClient;
@@ -65,7 +66,7 @@ public class Resend {
      *
      * <pre>{@code
      * Resend resend = Resend.builder()
-     *         .apiKey("re_123")
+     *         .apiKey(System.getenv("RESEND_API_KEY"))
      *         .readTimeout(Duration.ofSeconds(30))
      *         .build();
      * }</pre>
@@ -238,6 +239,15 @@ public class Resend {
      */
     public OAuthGrants oauthGrants() {
         return new OAuthGrants(apiKey, httpClient);
+    }
+
+    /**
+     * Returns a SecurityChecks object that can be used to interact with the SecurityChecks service.
+     *
+     * @return A SecurityChecks object.
+     */
+    public SecurityChecks securityChecks() {
+        return new SecurityChecks(apiKey, httpClient);
     }
 
     /**

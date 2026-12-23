@@ -27,20 +27,19 @@ Maven
 ```
 ## Setup
 
-First, you need to get an API key, which is available in the [Resend Dashboard](https://resend.com).
+[Create an API key](https://resend.com/api-keys) and set `RESEND_API_KEY` in your server's environment before starting your app. Keep the key out of source code.
+
 ## Example
 
 ```java
-package com.resend;
-
-import com.resend.services.emails.model.*;
-import com.resend.core.provider.AuthenticationProvider;
-import com.resend.core.provider.impl.AuthenticationProviderStandard;
-import com.resend.services.emails.ResendEmails;
+import com.resend.Resend;
+import com.resend.core.exception.ResendException;
+import com.resend.services.emails.model.CreateEmailOptions;
+import com.resend.services.emails.model.CreateEmailResponse;
 
 public class Main {
     public static void main(String[] args) {
-        Resend resend = new Resend("re_123");
+        Resend resend = new Resend(System.getenv("RESEND_API_KEY"));
 
         CreateEmailOptions params = CreateEmailOptions.builder()
                 .from("Me <me@exemple.io>")
@@ -66,7 +65,7 @@ public class Main {
 
 ## Configuration
 
-`new Resend("re_123")` uses sensible defaults. Use `Resend.builder()` to set a proxy, timeouts or a custom base URL:
+The constructor uses the default configuration. Use `Resend.builder()` to set a proxy, timeouts or a custom base URL:
 
 ```java
 import com.resend.Resend;
@@ -79,7 +78,7 @@ Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress("your.proxy.host"
 
 // 2. Add the proxy and any other options to the builder, then build the client
 Resend resend = Resend.builder()
-    .apiKey("re_123")
+    .apiKey(System.getenv("RESEND_API_KEY"))
     .proxy(proxy)
     .connectTimeout(Duration.ofSeconds(5))
     .readTimeout(Duration.ofSeconds(30))
@@ -94,7 +93,7 @@ Retries are off by default. Set `maxRetries` on the builder to retry failed requ
 
 ```java
 Resend resend = Resend.builder()
-    .apiKey("re_123")
+    .apiKey(System.getenv("RESEND_API_KEY"))
     .maxRetries(3)
     .build();
 ```
@@ -166,7 +165,7 @@ OkHttpClient okHttpClient = new OkHttpClient.Builder()
 
 // 2. Wrap it in the built-in HttpClient and build the client
 Resend resend = Resend.builder()
-    .apiKey("re_123")
+    .apiKey(System.getenv("RESEND_API_KEY"))
     .httpClient(new HttpClient(okHttpClient, "https://api.resend.com"))
     .build();
 ```
